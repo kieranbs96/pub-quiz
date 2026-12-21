@@ -1,6 +1,6 @@
 # Verification plan
 
-No test runner is installed yet. These are future gates, not passing results. Start each change with an observable failing test, implement the smallest passing change, refactor, then rerun. Keep fixtures deterministic with injected time and seeded selection. Use synthetic records and isolated storage, never production rooms.
+Vitest and Playwright are installed. See [M01 results](PROGRESS.md) for actual coverage. The gameplay scenarios below are future gates, not passing results. Start each change with an observable failing test, implement the smallest passing change, refactor, then rerun. Keep fixtures deterministic with injected time and seeded selection. Use synthetic records and isolated storage, never production rooms.
 
 ## Unit — Vitest
 
@@ -25,4 +25,4 @@ No test runner is installed yet. These are future gates, not passing results. St
 
 ## Evidence per milestone
 
-Record exact commands, exit codes, test counts, coverage, limitations and reproduction notes in [PROGRESS](PROGRESS.md). Proposed pnpm scripts: `check` (type generation, strict tsc, ESLint, Prettier check, Knip), `test:coverage` (Vitest including integration), `build`, `test:e2e` (Playwright after build). Require at least 80% coverage for application code; document exclusions. Run question checks separately. No script exists until explicitly implemented. Do not mark blocked or failing work complete.
+Record exact commands, exit codes, test counts, coverage, limitations and reproduction notes in [PROGRESS](PROGRESS.md). Configured pnpm scripts: `check` (type generation, strict tsc, ESLint, Prettier check, Knip), `test:coverage` (Vitest unit tests; live probe covered separately by Playwright), `build`, `test:e2e` (Playwright after build). Require at least 80% coverage for application code; document exclusions. Run question checks separately. See [local verification](../README.md) for prerequisites. Do not mark blocked or failing work complete.

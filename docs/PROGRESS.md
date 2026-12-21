@@ -1,8 +1,8 @@
 # Progress and decisions needed
 
-**Current state: documentation for owner review.** The previously empty remote was cloned locally. No implementation, content bank, packages, provider configuration, migrations, application tests or deployments. No agent commits or pushes, ever.
+**M01: local foundation and production connectivity verified; environment isolation still pending.** No gameplay, schema migrations, content import or Vercel deployment. No agent commits or pushes, ever.
 
-**Next action:** review these specifications. Wait for explicit approval before M01. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
+**Next action:** confirm an isolated branch for further development before database-backed work. M02 is the design system. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
 
 ## Review queue
 
@@ -20,6 +20,12 @@
 
 ## Delivery status
 
-All [M01–M12](IMPLEMENTATION.md) are **not started**. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md). Public documentation cannot verify remaining quotas, credentials, account ownership or spending controls. No live usage has been measured.
+### M01 — 21 December 2026
+
+- Installed Neon CLI 9.22.3. Confirmed organisation plan `free`. The expired login refreshed during init. Resolved pnpm's blocked esbuild postinstall by explicitly disabling it and using bundled binaries. Retried init successfully. `neon deploy` reported no production changes and pulled the ignored local environment. The CLI also installed agent integrations; the newly generated account-wide MCP key was revoked. App access uses only the pooled server URL.
+- Red: `pnpm test` failed on the missing probe module. Green: eight Vitest tests including fail-closed endpoint pinning; 100% lines and 94.44% branches for `src/**/*.ts` and `app/api/**/*.ts`. `pnpm check` passed. `npm run build` passed on Next.js 16.5.3. Production-mode server on loopback returned HTTP 200 with `postgres: ok` from a real read-only query; all three Playwright tests passed including unauthorised access denial. See [reproduction steps](../README.md).
+- Outstanding: GitHub CLI was unauthenticated; private deployment eligibility, other provider quotas, disposable database branch and CI have not been verified. Do not run write tests on production. The current one-shot check uses Neon HTTP per the [Next.js integration guide](https://neon.com/docs/guides/nextjs); reassess the Neon skill's pooled `pg` recommendation for Vercel Fluid compute and transaction workloads before deployment.
+
+[M02–M12](IMPLEMENTATION.md) not started. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md).
 
 For each future milestone add dated evidence: scope, checks and outcomes, known blockers, decisions changed and next action. Record omissions explicitly; never equate a documentation check with a passing application test.
