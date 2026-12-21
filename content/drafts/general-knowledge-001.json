@@ -1,0 +1,182 @@
+[
+  {
+    "id": "general-knowledge-001-001",
+    "category": "General Knowledge",
+    "regionTags": ["uk"],
+    "difficulty": "easy",
+    "type": "free_text",
+    "prompt": "What is the famous nickname of the Great Bell that hangs in the Elizabeth Tower at the Houses of Parliament?",
+    "answer": "Big Ben",
+    "acceptedAnswers": [],
+    "explanation": "Anyone visiting the bell faces a climb of 334 steps to the belfry, where it hangs alongside four smaller quarter bells and sounds the musical note E.",
+    "source": {
+      "publisher": "UK Parliament",
+      "title": "Facts and figures: Big Ben and Elizabeth Tower",
+      "url": "https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-002",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "easy",
+    "type": "free_text",
+    "prompt": "Which planet in our solar system is commonly known as the Red Planet?",
+    "answer": "Mars",
+    "acceptedAnswers": [],
+    "explanation": "The fourth planet from the Sun is one of the easiest to spot in the night sky, where it appears as a bright red point of light.",
+    "source": {
+      "publisher": "NASA",
+      "title": "Mars",
+      "url": "https://science.nasa.gov/mars/"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-003",
+    "category": "General Knowledge",
+    "regionTags": ["uk"],
+    "difficulty": "medium",
+    "type": "free_text",
+    "prompt": "Which narrow channel of the Irish Sea separates the Isle of Anglesey from the mainland of North Wales?",
+    "answer": "Menai Strait",
+    "acceptedAnswers": ["The Menai Strait", "Menai Straits", "The Menai Straits", "Menai"],
+    "explanation": "The channel is about 15 miles long and has been crossed since 1827 by Thomas Telford's celebrated suspension bridge.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Menai Strait",
+      "url": "https://www.britannica.com/place/Menai-Strait"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-004",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "free_text",
+    "prompt": "In which Italian city would you find Leonardo da Vinci's wall painting of the Last Supper?",
+    "answer": "Milan",
+    "acceptedAnswers": ["Milano"],
+    "explanation": "Leonardo painted it between about 1495 and 1498 on the refectory wall of the monastery of Santa Maria delle Grazie, and visitors today are allowed just 15 minutes to view it.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Last Supper",
+      "url": "https://www.britannica.com/topic/Last-Supper-fresco-by-Leonardo-da-Vinci"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-005",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "hard",
+    "type": "free_text",
+    "prompt": "Which Asian country's national flag is not rectangular, being made up instead of two joined triangular pennants?",
+    "answer": "Nepal",
+    "acceptedAnswers": [],
+    "explanation": "The crimson flag has a dark blue border and carries a white moon and a white sun, expressing the hope that the country will last as long as they do.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Flag of Nepal",
+      "url": "https://www.britannica.com/topic/flag-of-Nepal"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-006",
+    "category": "General Knowledge",
+    "regionTags": ["uk"],
+    "difficulty": "easy",
+    "type": "multiple_choice",
+    "prompt": "Which of these is the longest river in Britain?",
+    "options": ["River Thames", "River Trent", "River Severn", "River Tay"],
+    "answer": "River Severn",
+    "explanation": "It rises on the slopes of Plynlimon in Wales and flows for about 180 miles before reaching its tidal waters, passing Shrewsbury, Worcester and Gloucester on the way.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "River Severn",
+      "url": "https://www.britannica.com/place/River-Severn"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-007",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "multiple_choice",
+    "prompt": "Which chemical element is represented by the symbol K?",
+    "options": ["Phosphorus", "Krypton", "Calcium", "Potassium"],
+    "answer": "Potassium",
+    "explanation": "In 1807 the English chemist Sir Humphry Davy made it the first metal ever to be isolated by electrolysis.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Potassium",
+      "url": "https://www.britannica.com/science/potassium"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-008",
+    "category": "General Knowledge",
+    "regionTags": ["uk"],
+    "difficulty": "hard",
+    "type": "multiple_choice",
+    "prompt": "In which year did the Penny Black, the world's first adhesive postage stamp, go on sale in Britain?",
+    "options": ["1840", "1825", "1855", "1870"],
+    "answer": "1840",
+    "explanation": "The stamp went on sale in London on 1 May and became valid for postage on 6 May, bearing a portrait of Queen Victoria based on a sketch made when she was only 15.",
+    "source": {
+      "publisher": "The Postal Museum",
+      "title": "The first ever stamp: the Penny Black",
+      "url": "https://www.postalmuseum.org/collections/highlights/the-first-ever-stamp-the-penny-black/"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-009",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "true_false",
+    "prompt": "True or false: the Great Wall of China can be seen with the naked eye from the Moon.",
+    "answer": false,
+    "explanation": "It is a popular myth. NASA says the wall is not visible from the Moon and is difficult or impossible to pick out even from Earth orbit without a high-powered lens.",
+    "source": {
+      "publisher": "NASA",
+      "title": "Great Wall",
+      "url": "https://www.nasa.gov/image-article/great-wall/"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "general-knowledge-001-010",
+    "category": "General Knowledge",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "numerical",
+    "prompt": "How many keys are there on a standard modern piano?",
+    "answer": 88,
+    "unit": "keys",
+    "tolerance": 0,
+    "explanation": "Together the keys span seven full octaves plus a few extra notes. The instrument descends from one devised in Florence by Bartolomeo Cristofori in about 1709.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Piano",
+      "url": "https://www.britannica.com/art/piano"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  }
+]

@@ -68,7 +68,9 @@ Use hand-selected, appropriately licensed photography or original illustrations.
 
 ## Planned maintenance workflow
 
-These command names are **planned**, not installed scripts.
+`pnpm questions:validate` and `pnpm questions:stats` now read top-level JSON arrays in `content/drafts/` and `content/questions/`. They check the four non-image question formats, reject repeated IDs and normalised prompts, and report category totals. They do not fetch URLs, verify facts, detect paraphrases or write to Neon. Group, picture and tie-breaker support and `questions:seed` are still planned. The table describes the full target.
+
+After human review, **move** approved records from drafts to `content/questions/`, preserving IDs and setting `status` to `verified` and `lastVerifiedAt` to the actual ISO review date (`YYYY-MM-DD`). Do not leave duplicate copies or empty JSON arrays. Re-run both commands.
 
 | Command | Expected evidence |
 | --- | --- |

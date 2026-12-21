@@ -1,8 +1,8 @@
 # Progress and decisions needed
 
-**M02: interactive design preview ready. Database isolation still pending before write tests.** No gameplay, schema migrations, content import or Vercel deployment. No agent commits or pushes, ever.
+**M04: guest sessions and host access on isolated Neon development.** No live gameplay, production migrations, question import or Vercel deployment. No agent commits or pushes, ever.
 
-**Next action:** review `/design` before M03 home and joining UI. Confirm an isolated branch before database-backed work. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
+**Next action:** review the M05 question bank and configuration decisions. Keep migrations and all write tests on development. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
 
 ## Review queue
 
@@ -32,6 +32,23 @@
 - Red: missing settings parser; browser tests caught transition contrast and duplicate hidden answers. Removed the background transition and unmounted the inactive form. `pnpm check`, `npm run build` and `pnpm test:coverage` passed (14 tests, 100% lines and 96.66% branches on configured TS modules, not TSX).
 - `pnpm test:e2e` against local production build: eight passed; opted out of the live Neon probe. Chromium checks include axe scans, keyboard, saved preferences, forced colours, denied storage, 200% root text at 320/768/1440px and a 1920px TV preview. Reviewed desktop and mobile screenshots. Physical TV, assistive technology and cross-browser review remain outstanding. No WCAG certification implied. Picture-equivalence policy is still open before implementing picture questions.
 
-[M03–M12](IMPLEMENTATION.md) not started. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md).
+### M03 — Homepage preview
+
+- Added the responsive homepage with a numeric keyboard, format-only validation, host preview and shared appearance settings. Pasting grouped codes preserves leading zeroes. Invalid input stays editable. No room lookup, passcode handling or live membership yet.
+- Red: `pnpm test` failed on the missing room-code parser. Green: `pnpm test:coverage` passed 26 tests (100% lines, 97.05% branches in configured TS modules). `pnpm check`, `npm run build` and `git diff --check` passed. Playwright against the local production build passed 12 tests; live Neon probe intentionally skipped. Scoped the error assertion to main to exclude Next's route announcer. Checked keyboard focus return, clipboard input, appearance persistence, axe scans and layout at 320 and 1280px. Reviewed mobile and desktop screenshots and code directly; the separate review agent reached its usage limit.
+
+### M04 — Guest access
+
+- Owner approved a schema-only Neon `development` branch. Reconfirmed Free; the custom suspend setting was refused, so used the free-plan default. Verified both branch connections and zero original public tables, then applied the reviewed Drizzle migration to development only. The local CLI link and ignored credentials now point there. Production unchanged.
+- Added server-managed guest sessions, 24-hour Secure HttpOnly cookies, passcode-based grants, origin and payload checks, revocation and shared rate counters. Host access is not a room membership. Room creation must later recheck authorisation server-side. Setup and full verification instructions are in the [README](../README.md).
+- Red: missing access handler; browser flow lacked the passcode form. Green: guest creation without passcode, cross-origin denial, incorrect passcode, rotation on upgrade, reload, revocation and stale cookie denial passed on the development server. Checked the database after testing: one migration, four rate buckets, zero remaining sessions. No deployment or CI.
+
+- Review identified a request-size gap when Content-Length is absent. Added a failing multibyte regression and enforced a 2 KiB streaming limit. Final `pnpm check`, `npm run build` and `git diff --check` passed. `pnpm test:coverage`: 37 passed, 98.3% lines in the configured TypeScript scope. `pnpm test:e2e`: 15 passed, no skips, including the live development Postgres probe and disposable access credentials.
+
+### M05 — In progress: editorial intake
+
+- `pnpm questions:validate` and `pnpm questions:stats` checked the first 20 drafts across General Knowledge and Geography. Both batches match Classic distributions; none were promoted or seeded. The current checks are structural, not a substitute for human approval.
+- Editorial spot checks: review the bridge opening year in `general-knowledge-001-003` ([Welsh Government](https://www.gov.wales/iconic-menai-suspension-bridge-marks-200th-anniversary)), park area in `geography-001-003` ([park authority](https://lakedistrict.gov.uk/authority/contact-us/media-centre/facts-and-figures/)) and depth precision in `geography-001-005` ([UNESCO](https://whc.unesco.org/en/list/754/)). The static `/design` example also uses the Ottawa fact in `geography-001-004`; change the example before releasing that question.
+- Still needed: human approval, further batches for the 100-item target, revisioned database seed, selection and host configuration. [M06–M12](IMPLEMENTATION.md) not started. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md).
 
 For each future milestone add dated evidence: scope, checks and outcomes, known blockers, decisions changed and next action. Record omissions explicitly; never equate a documentation check with a passing application test.

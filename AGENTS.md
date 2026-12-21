@@ -2,7 +2,7 @@
 
 **Never commit or push on the user's behalf.** Leave changes unstaged for the owner. Preserve unrelated work. 
 
-M01 foundation exists. The initial Neon link targets production: never use it for fixtures, migrations or destructive testing. Use an isolated branch for development. Wait for explicit instructions before provisioning additional services or deploying. Budget is strictly £0; block any step without a confirmed no-charge path.
+Local Neon is now linked to the schema-only `development` branch. Verify the branch and endpoint before database work; never use `production` for fixtures, migrations or destructive testing. Keep `.env.local` and `.neon` private. Wait for explicit instructions before provisioning additional services or deploying. Budget is strictly £0; block any step without a confirmed no-charge path.
 
 - Start resumed work at [progress](docs/PROGRESS.md) and the applicable [milestone](docs/IMPLEMENTATION.md). Check [decisions](docs/DECISIONS.md) for agreed scope; a proposed implementation is not a new product decision. Ask unresolved questions individually with a recommendation.
 - For play or scoring, read [gameplay](docs/GAMEPLAY.md) and [questions](docs/QUESTIONS.md). For UI, use [design](docs/DESIGN.md). Use British English. Do not generate AI images.

@@ -2,13 +2,19 @@
 
 A traditional pub quiz for friends and family. Host from a phone, play along without seeing answers early, and put the questions on a TV if one is handy. One phone per team, no player accounts.
 
-**M02 design system.** Pub Quiz is a working title. Visit `/design` to try a static sample question, appearance settings and an audience layout. The preview is local to the browser, not a multiplayer session. Hosting and joining come later. The operating budget is £0. The owner alone commits and pushes.
+**M04 guest access.** Pub Quiz is a working title. At `/`, enter a six-digit room code to start a guest session or open Host a Quiz to unlock hosting on this device. The code check validates format only, not room existence. Quiz creation and live rooms are not available yet. Try a static sample question and the TV layout at `/design`. The operating budget is £0. The owner alone commits and pushes.
 
 ## Run locally
 
 Use pnpm 12.29.0 with a supported Node.js version (tested on 26.7.0). Run `pnpm install --frozen-lockfile`, then `pnpm dev`. For a production build run `npm run build` and `pnpm start`. The homepage does not query Neon.
 
-For content drafting, copy the [ChatGPT prompt](docs/QUESTION-PROMPT.md) into a browsing-enabled chat. Review its sources before accepting drafts. The importer is scheduled for M05.
+For content drafting, copy the [ChatGPT prompt](docs/QUESTION-PROMPT.md) into a browsing-enabled chat. Review its sources before accepting drafts. Place JSON batches in `content/drafts/` and run `pnpm questions:validate` and `pnpm questions:stats`. These are read-only structural checks. Database import is still pending.
+
+## Guest access (development only)
+
+Run `pnpm dev` and use `http://localhost:3000`. For any different port or hostname set `APP_ORIGIN` to the exact origin without a trailing slash. Use HTTPS except on loopback. The server requires a random `HOST_PASSCODE` (12–128 characters) in ignored `.env.local`; this checkout has one generated locally. Keep it out of source and chat. Restart after changing it. Hosts enter it once for a 24-hour session. Forget this device revokes that session. Guest entry requires no passcode.
+
+The access API and Drizzle migrations are pinned to this project's `development` branch, not production. Use `neon link -y --project-id still-hat-88605052 --branch development --no-config` to reconnect after checking the intended project. Check both endpoint identities before any writes. `pnpm db:generate` creates migration files for review; `pnpm db:migrate:dev` applies reviewed migrations on the direct endpoint. The running application uses the pooled endpoint. Do not run migrations in the app build.
 
 ## Verify Postgres
 
@@ -21,12 +27,15 @@ Run `pnpm check`, `pnpm test:coverage`, `pnpm exec playwright install chromium -
 read -r -p 'Approved Neon pooled hostname: ' DATABASE_PROBE_HOST
 export DATABASE_PROBE_HOST
 export DATABASE_PROBE_TOKEN=$(node -p 'crypto.randomUUID()')
+# Only on the isolated development branch: test with a disposable passcode.
+export TEST_DEVELOPMENT_ACCESS=1 APP_ORIGIN=http://127.0.0.1:3179
+export HOST_PASSCODE=$(node -p 'crypto.randomUUID()')
 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3179 &
 server=$!
 # Wait for Ready, then:
 pnpm test:e2e
 kill "$server"
-unset DATABASE_PROBE_TOKEN DATABASE_PROBE_HOST
+unset DATABASE_PROBE_TOKEN DATABASE_PROBE_HOST TEST_DEVELOPMENT_ACCESS APP_ORIGIN HOST_PASSCODE
 ```
 
 The opt-in POST probe performs only `SELECT 1` through Drizzle and Neon's HTTP driver. Leave the temporary token unset on deployments: missing or invalid authorisation returns 404 without querying. Without a test token Playwright skips the live check; a skipped check is not evidence of connectivity.

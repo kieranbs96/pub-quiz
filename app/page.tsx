@@ -1,17 +1,38 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight, Sparkle } from 'lucide-react'
+import { AppearanceAction, EntryActions } from '@/components/home-actions'
+import './home.css'
 
 export default function Home() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-      <p className="label text-accent">In development</p>
-      <h1 className="font-display text-7xl font-extrabold tracking-tight sm:text-9xl">Pub Quiz</h1>
-      <p className="max-w-sm text-lg text-balance">
-        A traditional quiz night for friends and family. One phone per team.
-      </p>
-      <Link className="action" href="/design">
-        Preview the design <ArrowRight aria-hidden />
-      </Link>
+    <main className="home">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <p className="label flex items-center gap-2 text-secondary">
+          <Sparkle size={18} fill="currentColor" aria-hidden />
+          Preview
+        </p>
+        <AppearanceAction />
+      </header>
+      <div className="stage">
+        <div className="min-w-0">
+          <h1 className="font-display font-extrabold">
+            Pub <span>Quiz</span>
+          </h1>
+          <p className="mt-6 text-lg text-balance text-subtle">
+            Gather your friends. One phone per team.
+          </p>
+        </div>
+        <EntryActions />
+      </div>
+      <footer className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3 text-sm text-subtle">
+        <p>Live rooms aren’t available yet.</p>
+        <Link
+          href="/design"
+          className="inline-flex min-h-12 items-center gap-1 font-semibold text-secondary underline underline-offset-4"
+        >
+          Try a sample question <ArrowUpRight aria-hidden size={18} />
+        </Link>
+      </footer>
     </main>
   )
 }

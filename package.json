@@ -14,7 +14,11 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm knip",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "questions:validate": "tsx scripts/questions.ts",
+    "questions:stats": "tsx scripts/questions.ts --stats",
+    "db:generate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate:dev": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -44,8 +48,10 @@
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "10.2.0",
     "knip": "^6.55.0",
+    "pg": "^8.23.1",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "5.1.2"
   }

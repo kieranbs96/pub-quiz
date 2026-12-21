@@ -1,0 +1,182 @@
+[
+  {
+    "id": "geography-001-001",
+    "category": "Geography",
+    "regionTags": ["uk"],
+    "difficulty": "easy",
+    "type": "free_text",
+    "prompt": "What is the highest mountain in the United Kingdom?",
+    "answer": "Ben Nevis",
+    "acceptedAnswers": [],
+    "explanation": "Standing 1,345 metres high, Ben Nevis was once an active volcano that exploded and collapsed in on itself millions of years ago. Around 125,000 walkers a year now attempt the climb.",
+    "source": {
+      "publisher": "VisitScotland",
+      "title": "Ben Nevis - Scotland’s Iconic Mountain | VisitScotland",
+      "url": "https://www.visitscotland.com/things-to-do/nature-outdoors/walking/mountains-hills/ben-nevis"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-002",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "easy",
+    "type": "free_text",
+    "prompt": "Which is the largest of the world's oceans?",
+    "answer": "Pacific Ocean",
+    "acceptedAnswers": ["Pacific", "The Pacific", "The Pacific Ocean"],
+    "explanation": "The Pacific occupies about one-third of the surface of the globe, and its area is greater than that of all the world's land put together.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Pacific Ocean | Depth, Temperature, Animals, Location, Map, & Facts | Britannica",
+      "url": "https://www.britannica.com/place/Pacific-Ocean"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-003",
+    "category": "Geography",
+    "regionTags": ["uk"],
+    "difficulty": "medium",
+    "type": "free_text",
+    "prompt": "In which English county is the Lake District National Park?",
+    "answer": "Cumbria",
+    "acceptedAnswers": [],
+    "explanation": "The national park was created in 1951 and covers 866 square miles. William Wordsworth, who was born at Cockermouth, made his home in the Lake District.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Lake District | England, Map, & Facts | Britannica",
+      "url": "https://www.britannica.com/place/Lake-District-region-and-national-park-England"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-004",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "free_text",
+    "prompt": "What is the capital city of Canada?",
+    "answer": "Ottawa",
+    "acceptedAnswers": [],
+    "explanation": "Queen Victoria chose Ottawa in late 1857 after rival cities including Toronto, Montreal, Kingston and Quebec City quarrelled over the honour. Its name is believed to come from an Algonquian word meaning \"to trade\".",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Ottawa | History, Facts, & Points of Interest | Britannica",
+      "url": "https://www.britannica.com/place/Ottawa"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-005",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "hard",
+    "type": "free_text",
+    "prompt": "Which Siberian lake is the deepest lake in the world?",
+    "answer": "Lake Baikal",
+    "acceptedAnswers": ["Baikal", "Lake Baykal", "Baykal"],
+    "explanation": "Baikal reaches a maximum depth of 1,620 metres and is also the oldest freshwater lake on Earth, at 20 to 25 million years old. It holds about one-fifth of the fresh water on the planet's surface.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Lake Baikal | Location, Depth, Map, & Facts | Britannica",
+      "url": "https://www.britannica.com/place/Lake-Baikal"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-006",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "easy",
+    "type": "multiple_choice",
+    "prompt": "On which continent is the Sahara desert?",
+    "options": ["Asia", "South America", "Africa", "Australia"],
+    "answer": "Africa",
+    "explanation": "The Sahara fills nearly all of northern Africa and is the largest hot desert in the world, yet sand sheets and dunes cover only about a quarter of its surface.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "Sahara | Location, History, Map, Countries, Animals, & Facts | Britannica",
+      "url": "https://www.britannica.com/place/Sahara-desert-Africa"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-007",
+    "category": "Geography",
+    "regionTags": ["uk"],
+    "difficulty": "medium",
+    "type": "multiple_choice",
+    "prompt": "Which is the largest lake in the United Kingdom by surface area?",
+    "options": ["Lough Neagh", "Loch Lomond", "Windermere", "Loch Ness"],
+    "answer": "Lough Neagh",
+    "explanation": "Lough Neagh covers 383 square kilometres in the centre of Northern Ireland but is very shallow for its size, with a mean depth of just 8.9 metres. The rivers that flow into it drain about 43% of Northern Ireland.",
+    "source": {
+      "publisher": "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)",
+      "title": "Lough Neagh and Lough Beg RAMSAR | Department of Agriculture, Environment and Rural Affairs",
+      "url": "https://www.daera-ni.gov.uk/protected-areas/lough-neagh-and-lough-beg-ramsar-daera"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-008",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "hard",
+    "type": "multiple_choice",
+    "prompt": "Which is the smallest country on the African mainland?",
+    "options": ["Eswatini", "Djibouti", "Rwanda", "The Gambia"],
+    "answer": "The Gambia",
+    "explanation": "The Gambia is a strip of land just 15 to 30 miles wide on either side of the Gambia River. Apart from a short Atlantic coastline, it is entirely surrounded by Senegal.",
+    "source": {
+      "publisher": "Encyclopaedia Britannica",
+      "title": "The Gambia | Culture, Religion, Map, Language, Capital, History, & People | Britannica",
+      "url": "https://www.britannica.com/place/The-Gambia"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-009",
+    "category": "Geography",
+    "regionTags": ["uk"],
+    "difficulty": "medium",
+    "type": "true_false",
+    "prompt": "True or false: Loch Ness holds more water than all the lakes of England and Wales put together.",
+    "answer": true,
+    "explanation": "Loch Ness contains 7,452 million cubic metres of water, making it Scotland's largest loch by volume. Loch Lomond has a bigger surface area, though, and Loch Morar is deeper, at 310 metres.",
+    "source": {
+      "publisher": "NatureScot",
+      "title": "Freshwater lochs | NatureScot",
+      "url": "https://www.nature.scot/landscapes-and-habitats/habitat-types/lochs-rivers-and-wetlands/freshwater-lochs"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "geography-001-010",
+    "category": "Geography",
+    "regionTags": ["international"],
+    "difficulty": "medium",
+    "type": "numerical",
+    "prompt": "How many countries share a land border with Germany?",
+    "answer": 9,
+    "unit": "countries",
+    "tolerance": 0,
+    "explanation": "Germany's borders run for around 3,750 kilometres in total, and Switzerland is its only neighbour outside the European Union.",
+    "source": {
+      "publisher": "deutschland.de",
+      "title": "Germany and its neighbours: facts about the country’s nine neighbours",
+      "url": "https://www.deutschland.de/en/topic/politics/germany-nine-neighbours-facts"
+    },
+    "status": "draft",
+    "lastVerifiedAt": null
+  }
+]
