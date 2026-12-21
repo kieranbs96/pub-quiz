@@ -1,9 +1,11 @@
 'use client'
 
 import { useRef, useState, type ReactNode } from 'react'
-import { HostAccess, requestAccess } from './host-access'
+import { useRouter } from 'next/navigation'
+import { HostAccess } from './host-access'
 import { ArrowRight, Mic, SlidersHorizontal, X } from 'lucide-react'
 import { parseRoomCode } from '@/src/room-code'
+import { joinKey } from '@/src/rooms/client'
 import { Settings } from './settings'
 import { Button } from './ui/button'
 
@@ -59,15 +61,18 @@ export function EntryActions() {
   const [invalid, setInvalid] = useState(false)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
+  const router = useRouter()
 
-  async function startGuest(code: string) {
+  // Keep the code out of the URL; the join page reads it from this tab only.
+  function startJoin(code: string) {
     setPending(true)
-    const result = await requestAccess({ action: 'guest', code })
-    setMessage(
-      result.error ??
-        'Guest session ready. Live joining isn’t available yet. Try a sample question below.',
-    )
-    setPending(false)
+    try {
+      sessionStorage.setItem(joinKey, JSON.stringify({ code }))
+      router.push('/join')
+    } catch {
+      setPending(false)
+      setMessage('This browser blocked temporary storage. Allow site data and try again.')
+    }
   }
 
   return (
@@ -80,7 +85,7 @@ export function EntryActions() {
           if (pending) return
           setInvalid(!code)
           if (!code) input.current?.focus()
-          else void startGuest(code)
+          else startJoin(code)
         }}
       >
         <label className="block font-display text-3xl font-bold" htmlFor="room-code">
@@ -115,7 +120,7 @@ export function EntryActions() {
           Join a Quiz <ArrowRight aria-hidden />
         </Button>
         <p role="status" className="text-subtle not-empty:mt-4">
-          {pending ? 'Starting guest session…' : message}
+          {pending ? 'Opening the room…' : message}
         </p>
       </form>
       <div aria-hidden className="divider label text-subtle">

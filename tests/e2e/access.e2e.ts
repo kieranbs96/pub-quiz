@@ -32,9 +32,11 @@ test('development only: guest, host upgrade, remembered access, revocation', asy
   const cookie = async () =>
     (await context.cookies()).find((item) => item.name === '__Host-pub-quiz')
   await page.goto('/')
-  await page.getByLabel('Room code').fill('012 345')
-  await page.getByRole('button', { name: 'Join a Quiz' }).click()
-  await expect(page.getByRole('status')).toContainText('Guest session ready', { timeout: 15000 })
+  const started = await page.request.post('/api/access', {
+    headers: { origin },
+    data: { action: 'guest', code: '012 345' },
+  })
+  expect(started.status()).toBe(200)
   const guest = await cookie()
   expect(guest?.httpOnly && guest.secure).toBe(true)
   const attempt = await page.request.post('/api/access', {

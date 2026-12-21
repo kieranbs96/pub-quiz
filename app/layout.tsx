@@ -16,6 +16,8 @@ const display = localFont({
 export const metadata: Metadata = {
   title: 'Pub Quiz',
   description: 'A traditional quiz night for friends and family.',
+  // Private rooms and invitation pages must never be indexed.
+  robots: { index: false, follow: false },
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -25,7 +25,7 @@ export default function Home() {
         <EntryActions />
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3 text-sm text-subtle">
-        <p>Live rooms aren’t available yet.</p>
+        <p>Rooms are a development preview.</p>
         <Link
           href="/design"
           className="inline-flex min-h-12 items-center gap-1 font-semibold text-secondary underline underline-offset-4"

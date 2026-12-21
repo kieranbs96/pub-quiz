@@ -2,15 +2,16 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { parseRoomCode } from '@/src/room-code'
+import { readCommand } from '@/src/read-command'
 import {
   configuredPasscode,
   matches,
   newSession,
   sessionCookie,
   sessionDigest,
-  sessionSeconds,
   validGrant,
 } from '@/src/access/session'
+import { setSession } from '@/src/access/cookie'
 import { consume, findGrant, issue, revoke } from '@/src/access/store'
 
 const command = z.discriminatedUnion('action', [
@@ -31,14 +32,7 @@ function reply(status: number, canHost = false, token?: string) {
     { canHost },
     { status, headers: { 'Cache-Control': 'no-store' } },
   )
-  if (token !== undefined)
-    response.cookies.set(sessionCookie, token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: token ? sessionSeconds : 0,
-    })
+  if (token !== undefined) setSession(response, token)
   if (status === 429) response.headers.set('Retry-After', '60')
   return response
 }
@@ -64,40 +58,8 @@ async function handle(data: z.infer<typeof command>, token: string) {
   return reply(200, !!secret, next.token)
 }
 
-const maxBytes = 2048
-
-async function readCommand(request: NextRequest) {
-  if (Number(request.headers.get('content-length')) > maxBytes) return 413
-  const reader = request.body?.getReader()
-  if (!reader) return 400
-  const decoder = new TextDecoder('utf-8', { fatal: true })
-  let bytes = 0
-  let text = ''
-  try {
-    while (true) {
-      const chunk = await reader.read()
-      if (chunk.done) break
-      bytes += chunk.value.byteLength
-      if (bytes > maxBytes) {
-        await reader.cancel()
-        return 413
-      }
-      text += decoder.decode(chunk.value, { stream: true })
-    }
-    const parsed = command.safeParse(JSON.parse(text + decoder.decode()))
-    return parsed.success ? parsed.data : 400
-  } catch {
-    return 400
-  } finally {
-    reader.releaseLock()
-  }
-}
-
 export async function POST(request: NextRequest) {
-  const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000'
-  if (request.headers.get('origin') !== origin) return reply(403)
-  if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return reply(415)
-  const result = await readCommand(request)
+  const result = await readCommand(request, command, 2048)
   if (typeof result === 'number') return reply(result)
   try {
     return await handle(result, request.cookies.get(sessionCookie)?.value ?? '')

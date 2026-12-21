@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('room code entry explains errors, takes a spaced paste and never claims membership', async ({
+test('room code entry explains errors, takes a spaced paste and keeps the code out of the URL', async ({
   page,
   context,
 }) => {
   await page.route('**/api/access', (route) => route.fulfill({ json: { canHost: false } }))
+  await page.route('**/api/rooms', (route) =>
+    route.fulfill({ status: 404, json: { error: 'That room isn’t open.' } }),
+  )
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   const input = page.getByRole('textbox', { name: 'Room code' })
@@ -25,9 +28,9 @@ test('room code entry explains errors, takes a spaced paste and never claims mem
   await expect(input).toHaveValue('012 345')
   await expect(input).not.toHaveAttribute('aria-invalid', 'true')
   await input.press('Enter')
-  await expect(page.getByRole('status')).toContainText('Live joining')
-  await expect(input).toHaveValue('012 345')
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/join')
+  await expect(page.getByText('Room 012 345')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('isn’t open')
 })
 
 test('host and settings open by keyboard, close with Escape and restore focus', async ({

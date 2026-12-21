@@ -23,6 +23,10 @@ Pause is an overlay: store the previous phase and remaining resumable timer dura
 
 ## Message catalogue (proposed)
 
+M06 publishes two room-channel events: `changed` with the new revision only, and transient `reaction` with team ID and emoji. Every client then fetches its own view. Views refresh every 20 seconds as a presence heartbeat, every 3–5 seconds while realtime is down and every 15 seconds in hidden tabs. A team counts as disconnected after 45 seconds without a heartbeat.
+
+M07 adds `progress` (answered-count changes, acted on by the host only). Devices coalesce notifications into one refresh per 750 ms and wake at each server deadline (countdown end, lock). Timed transitions are settled by the next request, never by a background job.
+
 Use game-scoped event IDs and monotonic revisions per stream. Only send changes a recipient is permitted to know. Prefer invalidation plus a scoped fetch for private changes. Avoid per-keystroke fan-out.
 
 | Stream | Example notifications | Data boundary |

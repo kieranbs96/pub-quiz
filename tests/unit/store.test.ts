@@ -42,9 +42,10 @@ test('distinguishes guests from absent sessions and binds values separately', as
 
 test('new sessions prune expired entries; stale rotation never inserts a new grant', async () => {
   await issue('new', null)
-  expect(query).toHaveBeenCalledTimes(2)
-  await expect(issue('replaced', 'proof', 'expired')).rejects.toThrow(/Session changed/)
+  // Expired sessions and stale rate-limit windows are pruned alongside the insert.
   expect(query).toHaveBeenCalledTimes(3)
+  await expect(issue('replaced', 'proof', 'expired')).rejects.toThrow(/Session changed/)
+  expect(query).toHaveBeenCalledTimes(4)
   query.mockResolvedValueOnce({ rows: [['id']] })
   await expect(issue('replaced', 'proof', 'new')).resolves.toBeUndefined()
 })

@@ -67,9 +67,12 @@ export function HostAccess() {
           <p className="mt-4 font-bold" role="status">
             Hosting unlocked
           </p>
-          <p className="my-4 text-subtle">
-            This browser can host for 24 hours. Quiz setup isn’t available yet.
-          </p>
+          <p className="my-4 text-subtle">Prepare a quiz, then open a lobby for teams to join.</p>
+          <div className="mb-4">
+            <Link className="action" href="/setup">
+              Set up a quiz
+            </Link>
+          </div>
           <Button
             variant="outline"
             disabled={pending}

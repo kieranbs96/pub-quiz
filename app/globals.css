@@ -175,3 +175,29 @@ input[type='checkbox'] {
     border-color: Highlight;
   }
 }
+
+.reaction {
+  animation: rise 3.5s ease-out forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+[data-motion='reduced'] .reaction {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    animation: none;
+  }
+}

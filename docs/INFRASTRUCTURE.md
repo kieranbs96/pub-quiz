@@ -19,6 +19,8 @@ Use only free plans with no payable spillover. No paid trials, upgrades, automat
 
 ## Provider checks and failure modes (Q75)
 
+**Provisioned for development (21 December 2026):** Ably app `pub-quiz-development`, Free package as reported by the owner (no card). Both keys were checked against Ably's token endpoint without printing them; the dashboard plan was not inspected by an agent. The account is MAU-billed, so device connections must carry a client ID (Q85).
+
 These are selected limits, not a capacity guarantee. Account-wide usage includes other apps, environments and tests where applicable. Check each meter separately; do not assume all windows reset together.
 
 | Service and primary evidence | Free-plan constraints | Operational consequence |

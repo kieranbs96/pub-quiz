@@ -4,6 +4,8 @@ Design for Drizzle ORM, Drizzle Kit migrations and `@neondatabase/serverless`. T
 
 ## Relations and invariants
 
+M06 implements `rooms`, `code_leases`, `teams` and `memberships` on development (migration `0002_lobby`). The room holds the frozen plan privately; projections never select it. M07 adds `games`, `game_items` (frozen question revisions), `entrants` and `answers` (migration `0003_play`), pending memberships for late arrivals and each device's live/polling flag. Device generations arrive with Phase 2 transfer.
+
 | Relation | Principal fields and constraints |
 |---|---|
 | GuestSession | token digest unique, expiresAt, revokedAt, host authorisation expiry; no account or plaintext cookie |

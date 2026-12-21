@@ -14,6 +14,20 @@ For content drafting, copy the [ChatGPT prompt](docs/QUESTION-PROMPT.md) into a 
 
 Run `pnpm dev` and use `http://localhost:3000`. For any different port or hostname set `APP_ORIGIN` to the exact origin without a trailing slash. Use HTTPS except on loopback. The server requires a random `HOST_PASSCODE` (12–128 characters) in ignored `.env.local`; this checkout has one generated locally. Keep it out of source and chat. Restart after changing it. Hosts enter it once for a 24-hour session. Forget this device revokes that session. Guest entry requires no passcode.
 
+## Rooms and live updates (development only)
+
+A host prepares a quiz in `/setup` and opens a lobby. Teams join at `/join` by code, QR code or invitation link, and the TV joins as a display. Rooms need three more server-only values in `.env.local`:
+
+| Variable | Purpose |
+| --- | --- |
+| `ROOM_INVITE_SECRET` | Signs invitation links (at least 32 characters). This checkout has one generated locally; changing it invalidates every open link. |
+| `ABLY_SUBSCRIBE_ONLY_KEY` | Signs 15-minute, subscribe-only browser tokens for one room channel. |
+| `ABLY_ROOT_KEY` | Publishes change notifications from the server. Replace it with a publish-only key before any shared deployment. |
+
+Both Ably keys belong to the free `pub-quiz-development` app. The account is billed by monthly active users, so the app uses `@ably/pubsub-server` on the server and `@ably/pubsub-device` in browsers; the classic `ably` package is refused. Without Ably keys, lobbies still work by polling every 3–5 seconds.
+
+`pnpm test:integration` runs the room store against real Postgres on the development branch, including racing joins and code reuse. It also runs games: guarded saves, the lock, host-loss pauses and late admission. It creates and deletes synthetic sessions and rooms. Add `--coverage` to measure the store.
+
 The access API and Drizzle migrations are pinned to this project's `development` branch, not production. Use `neon link -y --project-id still-hat-88605052 --branch development --no-config` to reconnect after checking the intended project. Check both endpoint identities before any writes. `pnpm db:generate` creates migration files for review; `pnpm db:migrate:dev` applies reviewed migrations on the direct endpoint. The running application uses the pooled endpoint. Do not run migrations in the app build.
 
 ## Verify Postgres

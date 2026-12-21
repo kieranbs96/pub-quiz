@@ -4,7 +4,7 @@ Q78 sets delivery order. The other specifications describe the intended product,
 
 ## 1 — Polished playable MVP
 
-Deliver the [12 milestones](IMPLEMENTATION.md). A passcode-authorised guest creates a curated game, invites teams, hosts and optionally competes. Include both screen arrangements, the interactive lobby, five question types including individual picture items, draft saving, marking, joker, leaderboard, tie-break, final results and same-device recovery. Start with 100 verified development items. Restrict configurations to actual availability, not fabricated placeholders.
+Deliver the [12 milestones](IMPLEMENTATION.md). A passcode-authorised guest creates a curated game, invites teams, hosts and optionally competes. Include both screen arrangements, the interactive lobby, five question types including individual picture items, draft saving, marking, joker, leaderboard, tie-break, final results and same-device recovery. Start with 100 verified development items; under Q84, approval happens after the milestones and before any hosted test. Restrict configurations to actual availability, not fabricated placeholders.
 
 Exit: complete a real night from setup to ceremony without privileged intervention, reconcile after connection loss, pass access and accessibility checks, and verify free-only operating controls before any hosted test.
 
