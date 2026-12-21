@@ -17,10 +17,14 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@neon/config": "^1.18.1",
     "@neon/env": "^2.1.30",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,6 +32,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^24.19.5",

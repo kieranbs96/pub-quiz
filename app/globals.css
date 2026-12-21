@@ -1,13 +1,177 @@
 @import 'tailwindcss';
 
-@theme {
-  --color-ink: #131318;
-  --color-paper: #faf9f6;
-  --color-coral: #ff6b6b;
+@theme inline {
+  --font-display: var(--font-bricolage), sans-serif;
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --color-accent: var(--accent);
+  --color-subtle: var(--subtle);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-secondary: var(--secondary);
 }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: system-ui, sans-serif;
+  background: #131318;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.theme,
+[data-display] {
+  --background: #131318;
+  --surface: #1e1e26;
+  --foreground: #faf9f6;
+  --subtle: #bfbdcc;
+  --line: #83818e;
+  --primary: #ff6b6b;
+  --accent: var(--primary);
+  --success: #54e3b2;
+  --highlight: #ffd166;
+  --secondary: #b39dff;
+  --ring: #69b7ff;
+  --on-primary: #131318;
+  color-scheme: dark;
+  color: var(--foreground);
+  background-color: var(--background);
+  overflow-wrap: anywhere;
+}
+.theme {
+  min-height: 100dvh;
+  --game-scale: 1;
+  --feedback: 140ms;
+}
+[data-theme='light'] {
+  --background: #faf9f6;
+  --surface: #fff;
+  --foreground: #131318;
+  --subtle: #575463;
+  --line: #787481;
+  --accent: #ad273a;
+  --success: #006844;
+  --highlight: #815000;
+  --secondary: #5d389c;
+  --ring: #005caf;
+  color-scheme: light;
+}
+[data-contrast='high'],
+[data-contrast='high'] [data-display] {
+  --background: #000;
+  --surface: #000;
+  --foreground: #fff;
+  --line: var(--foreground);
+  --subtle: var(--foreground);
+  --ring: var(--foreground);
+}
+[data-contrast='high'][data-theme='light'] {
+  --background: #fff;
+  --surface: #fff;
+  --foreground: #000;
+}
+[data-text='large'] {
+  --game-scale: 1.35;
+}
+[data-motion='reduced'] {
+  --feedback: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme {
+    --feedback: 0s;
+  }
+}
+
+:focus-visible,
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+.label {
+  font:
+    600 0.8125rem/1.5 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.action,
+[data-slot='button'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.8rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color var(--feedback);
+}
+[data-slot='button'][data-variant='outline'] {
+  color: var(--foreground);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.action:hover,
+[data-slot='button']:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[data-slot='button']:disabled {
+  background: var(--surface);
+  color: var(--subtle);
+  cursor: not-allowed;
+  border-color: var(--line);
+}
+svg {
+  flex-shrink: 0;
+}
+
+.question {
+  font-size: calc(clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem) * var(--game-scale));
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.85rem;
+  font-size: calc(1.125rem * var(--game-scale));
+  border: 2px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  transition: border-color var(--feedback);
+}
+.choice:has(input) {
+  cursor: pointer;
+}
+.choice:has(input:hover),
+.choice:has(:checked) {
+  border-color: var(--secondary);
+}
+.choice input,
+input[type='checkbox'] {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--secondary);
+  flex-shrink: 0;
+}
+[data-display] .question {
+  font-size: calc(clamp(1.6rem, 4vw, 5rem) * var(--game-scale));
+}
+[data-display] .choice {
+  font-size: calc(clamp(1.125rem, 2.1vw, 3rem) * var(--game-scale));
+}
+@media (forced-colors: active) {
+  :focus-visible,
+  .choice:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+  .choice:has(:checked) {
+    border-color: Highlight;
+  }
 }

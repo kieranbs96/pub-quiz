@@ -1,8 +1,8 @@
 # Progress and decisions needed
 
-**M01: local foundation and production connectivity verified; environment isolation still pending.** No gameplay, schema migrations, content import or Vercel deployment. No agent commits or pushes, ever.
+**M02: interactive design preview ready. Database isolation still pending before write tests.** No gameplay, schema migrations, content import or Vercel deployment. No agent commits or pushes, ever.
 
-**Next action:** confirm an isolated branch for further development before database-backed work. M02 is the design system. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
+**Next action:** review `/design` before M03 home and joining UI. Confirm an isolated branch before database-backed work. If clarification is needed, ask one question at a time with a recommendation. Items below are unresolved or proposed, not additional agreed scope.
 
 ## Review queue
 
@@ -26,6 +26,12 @@
 - Red: `pnpm test` failed on the missing probe module. Green: eight Vitest tests including fail-closed endpoint pinning; 100% lines and 94.44% branches for `src/**/*.ts` and `app/api/**/*.ts`. `pnpm check` passed. `npm run build` passed on Next.js 16.5.3. Production-mode server on loopback returned HTTP 200 with `postgres: ok` from a real read-only query; all three Playwright tests passed including unauthorised access denial. See [reproduction steps](../README.md).
 - Outstanding: GitHub CLI was unauthenticated; private deployment eligibility, other provider quotas, disposable database branch and CI have not been verified. Do not run write tests on production. The current one-shot check uses Neon HTTP per the [Next.js integration guide](https://neon.com/docs/guides/nextjs); reassess the Neon skill's pooled `pg` recommendation for Vercel Fluid compute and transaction workloads before deployment.
 
-[M02–M12](IMPLEMENTATION.md) not started. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md).
+### M02 — 21 December 2026
+
+- Added local fonts, theme and interaction tokens, shadcn Base UI button, device preferences and a sample player/TV comparison at `/design`. No real questions, private answers, live rooms or database writes.
+- Red: missing settings parser; browser tests caught transition contrast and duplicate hidden answers. Removed the background transition and unmounted the inactive form. `pnpm check`, `npm run build` and `pnpm test:coverage` passed (14 tests, 100% lines and 96.66% branches on configured TS modules, not TSX).
+- `pnpm test:e2e` against local production build: eight passed; opted out of the live Neon probe. Chromium checks include axe scans, keyboard, saved preferences, forced colours, denied storage, 200% root text at 320/768/1440px and a 1920px TV preview. Reviewed desktop and mobile screenshots. Physical TV, assistive technology and cross-browser review remain outstanding. No WCAG certification implied. Picture-equivalence policy is still open before implementing picture questions.
+
+[M03–M12](IMPLEMENTATION.md) not started. Enhanced play, launch and future expansion are deferred per the [roadmap](ROADMAP.md).
 
 For each future milestone add dated evidence: scope, checks and outcomes, known blockers, decisions changed and next action. Record omissions explicitly; never equate a documentation check with a passing application test.

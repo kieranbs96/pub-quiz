@@ -4,7 +4,7 @@
 
 ## Colour and typography
 
-The following are agreed palette values. Token names and uses describe design intent, not an implemented theme. Use semantic roles in the shared Tailwind CSS 4 and shadcn/ui (Base UI) theme so light, dark and high-contrast treatments can vary independently.
+The following are agreed palette values. The live token definitions are in [globals.css](../app/globals.css); `/design` demonstrates their use with a sample question. Use semantic roles in the shared Tailwind CSS 4 and shadcn/ui (Base UI) theme so light, dark and high-contrast treatments can vary independently.
 
 | Role | Colour | Hex | Use |
 | --- | --- | --- | --- |
@@ -72,4 +72,4 @@ Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) plus game-specific preferenc
 
 ## Open design details
 
-Set exact light and high-contrast token values, type scale, spacing and breakpoints during the design milestone. Confirm how an extended-countdown request affects the shared host-controlled timer, how multiple displays select a single sound source and how to provide an equivalent non-visual picture round. The final name and logo remain deferred.
+M02 uses a warm white canvas with dark text in light mode and black/white surfaces in high contrast. Answer choices switch to two columns at 40rem, and the settings column moves alongside at 64rem. Use 3rem minimum button height, 4rem answer rows and 0.75rem answer gaps. Questions scale from 1.5rem to 2.4rem on personal devices and up to 5rem on the display. The larger-text preference multiplies questions and answers by 1.35. Border feedback lasts 140ms, or zero with either reduced-motion setting. The preview uses CSS transitions only; reserve Motion for richer sequences. Confirm how an extended-countdown request affects the shared host-controlled timer, how multiple displays select a single sound source and how to provide an equivalent non-visual picture round. The final name and logo remain deferred.

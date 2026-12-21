@@ -2,7 +2,7 @@
 
 A traditional pub quiz for friends and family. Host from a phone, play along without seeing answers early, and put the questions on a TV if one is handy. One phone per team, no player accounts.
 
-**M01 foundation.** Pub Quiz is a working title. The Next.js shell and Postgres connectivity check are ready; hosting and gameplay are not yet implemented. The operating budget is £0. The owner alone commits and pushes.
+**M02 design system.** Pub Quiz is a working title. Visit `/design` to try a static sample question, appearance settings and an audience layout. The preview is local to the browser, not a multiplayer session. Hosting and joining come later. The operating budget is £0. The owner alone commits and pushes.
 
 ## Run locally
 
