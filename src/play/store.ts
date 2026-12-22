@@ -6,10 +6,13 @@ import { bump, liveRoom, reads, transact, type Tx } from '../rooms/connection'
 import { memberships, rooms, teams } from '../rooms/schema'
 import { normaliseAnswer } from './answers'
 import { apply, settle, type Game, type HostCommand } from './rules'
+import { enterFinale } from './finale-store'
+import { openBallots, settleRound } from './marking-store'
 import { answers, entrants, gameItems, games } from './schema'
 
 type Change = { roomId: string; revision: number }
 type Failure = {
+  // pending: an uncertain answer or ballot is unresolved, so round results cannot be shown.
   error:
     | 'forbidden'
     | 'missing'
@@ -20,6 +23,8 @@ type Failure = {
     | 'paused'
     | 'end'
     | 'finished'
+    | 'pending'
+    | 'outdated'
 }
 type GameRow = typeof games.$inferSelect
 
@@ -35,6 +40,9 @@ export function toGame(row: GameRow): Game {
     pausedAt: row.pausedAt,
     pausedRemainingMs: row.pausedRemainingMs,
     pauseReason: row.pauseReason,
+    revealed: row.revealed,
+    scoredLast: row.scoredLast,
+    discarded: row.discarded,
   }
 }
 
@@ -48,6 +56,9 @@ const fields = (game: Game) => ({
   pausedAt: game.pausedAt,
   pausedRemainingMs: game.pausedRemainingMs,
   pauseReason: game.pauseReason,
+  revealed: game.revealed,
+  scoredLast: game.scoredLast,
+  discarded: game.discarded,
   ...(game.status === 'finished' ? { endedAt: sql`now()` } : {}),
 })
 
@@ -63,7 +74,7 @@ async function locked(tx: Tx, sessionId: string) {
     .limit(1)
   if (!latest) return undefined
   const [room] = await tx
-    .select({ id: rooms.id, plan: rooms.plan })
+    .select({ id: rooms.id, plan: rooms.plan, revision: rooms.revision })
     .from(rooms)
     .where(and(eq(rooms.id, latest.roomId), liveRoom))
     .for('update')
@@ -115,6 +126,7 @@ export async function startGame(sessionId: string) {
         sequence: next,
         settings: plan.setup,
         counts: plan.rows.map((row) => row.length),
+        scoredLast: plan.rows.length - 1,
       })
       .returning({ id: games.id })
     const items = plan.rows.flatMap((row, round) =>
@@ -132,7 +144,11 @@ export async function startGame(sessionId: string) {
   })
 }
 
-export async function hostCommand(sessionId: string, action: HostCommand) {
+export async function hostCommand(
+  sessionId: string,
+  action: HostCommand,
+  options: { discard?: boolean; expect?: number } = {},
+) {
   return transact(async (tx): Promise<Change | Failure> => {
     const context = await locked(tx, sessionId)
     if (!context) return { error: 'missing' }
@@ -140,6 +156,8 @@ export async function hostCommand(sessionId: string, action: HostCommand) {
       return { error: 'forbidden' }
     const row = await liveGame(tx, context.room.id)
     if (!row) return { error: 'missing' }
+    // A command made against an older game state (double-click, duplicate delivery) is refused.
+    if (options.expect !== undefined && options.expect !== row.version) return { error: 'outdated' }
     const [{ now, hostSeen }] = (
       await tx.execute<{ now: string; hostSeen: string }>(sql`
         select now() as now, coalesce(max(seen_at), 'epoch') as "hostSeen" from ${memberships}
@@ -150,7 +168,16 @@ export async function hostCommand(sessionId: string, action: HostCommand) {
     const settled = settle(settle(toGame(row), at, { hostSeen: new Date(hostSeen) }), at, {
       hostSeen: at,
     })
-    const next = apply(settled, { action }, at)
+    const hostTeam =
+      planSchema.parse(context.room.plan).setup.role === 'playing' ? context.mine.teamId : null
+    // Round results wait until every uncertain answer and ballot is settled.
+    if (action === 'results' && !(await settleRound(tx, row.id, settled, hostTeam, at)))
+      return { error: 'pending' }
+    const next = apply(
+      settled,
+      { action, ...(options.discard === undefined ? {} : { discard: options.discard }) },
+      at,
+    )
     await tx
       .update(memberships)
       .set({ seenAt: sql`now()` })
@@ -169,6 +196,11 @@ export async function hostCommand(sessionId: string, action: HostCommand) {
       .update(games)
       .set({ ...fields(next), version: sql`${games.version} + 1` })
       .where(eq(games.id, row.id))
+    if (action === 'reveal' || action === 'revealAll')
+      await openBallots(tx, row.id, next, settled.revealed, hostTeam, at)
+    // Finishing (normally or early) moves straight to a tie-break or the ceremony.
+    if (next.status === 'finished' && settled.status !== 'finished')
+      await enterFinale(tx, row.id, next, row.settings, hostTeam, at)
     return bump(tx, context.room.id)
   })
 }

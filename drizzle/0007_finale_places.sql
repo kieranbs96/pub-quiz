@@ -1,0 +1,2 @@
+ALTER TABLE "games" ADD COLUMN "places" jsonb;--> statement-breakpoint
+ALTER TABLE "tiebreaks" ADD CONSTRAINT "tiebreak_outcome" CHECK ("tiebreaks"."outcome" is null or "tiebreaks"."outcome" in ('winner', 'tie', 'repeat'));

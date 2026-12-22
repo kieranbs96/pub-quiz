@@ -26,7 +26,7 @@ A host prepares a quiz in `/setup` and opens a lobby. Teams join at `/join` by c
 
 Both Ably keys belong to the free `pub-quiz-development` app. The account is billed by monthly active users, so the app uses `@ably/pubsub-server` on the server and `@ably/pubsub-device` in browsers; the classic `ably` package is refused. Without Ably keys, lobbies still work by polling every 3–5 seconds.
 
-`pnpm test:integration` runs the room store against real Postgres on the development branch, including racing joins and code reuse. It also runs games: guarded saves, the lock, host-loss pauses and late admission. It creates and deletes synthetic sessions and rooms. Add `--coverage` to measure the store.
+`pnpm load` simulates a 20-team room against a running local production server on development; see [release readiness](docs/RELEASE.md). `pnpm test:integration` runs the room store against real Postgres on the development branch, including racing joins and code reuse. It also runs games and marking: guarded saves, the lock, host-loss pauses, late admission, review groups, host ballots, voids, jokers and early finishes. It creates and deletes synthetic sessions and rooms. Add `--coverage` to measure the store.
 
 The access API and Drizzle migrations are pinned to this project's `development` branch, not production. Use `neon link -y --project-id still-hat-88605052 --branch development --no-config` to reconnect after checking the intended project. Check both endpoint identities before any writes. `pnpm db:generate` creates migration files for review; `pnpm db:migrate:dev` applies reviewed migrations on the direct endpoint. The running application uses the pooled endpoint. Do not run migrations in the app build.
 

@@ -23,6 +23,10 @@ Vitest and Playwright are installed. See [M01 results](PROGRESS.md) for actual c
 4. Check a tied finish, rematch, room closure and recycled code. Verify results sharing excludes questions. Clear history; ensure the shared summary expires independently.
 5. Cover narrow phone, tablet, desktop and TV distances. Check keyboard-only play, screen reader announcements, focus order, zoom, contrast, reduced motion, muted sound and unsupported wake lock. Automated accessibility scans supplement manual WCAG 2.2 AA review.
 
+## Commands now available
+
+`pnpm test:integration` runs the stores against the development branch (add `--coverage`); `pnpm load` runs the synthetic 20-team room against a running local server (development only). Results for M12 are in [release readiness](RELEASE.md) and [progress](PROGRESS.md).
+
 ## Evidence per milestone
 
 Record exact commands, exit codes, test counts, coverage, limitations and reproduction notes in [PROGRESS](PROGRESS.md). Configured pnpm scripts: `check` (type generation, strict tsc, ESLint, Prettier check, Knip), `test:coverage` (Vitest unit tests; live probe covered separately by Playwright), `build`, `test:e2e` (Playwright after build). Require at least 80% coverage for application code; document exclusions. Run question checks separately. See [local verification](../README.md) for prerequisites. Do not mark blocked or failing work complete.

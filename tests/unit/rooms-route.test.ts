@@ -10,6 +10,8 @@ import { publish, tokenRequest } from '../../src/rooms/realtime'
 import { change, createRoom, join, lookup, react, readLobby } from '../../src/rooms/store'
 import type { LobbyState } from '../../src/rooms/view'
 import { admit, hostCommand, saveAnswer, startGame } from '../../src/play/store'
+import { override, reserveJoker, rule, vote } from '../../src/play/marking-store'
+import { guess, hostFinale } from '../../src/play/finale-store'
 
 vi.mock('../../src/access/store', () => ({
   consume: vi.fn(),
@@ -17,6 +19,14 @@ vi.mock('../../src/access/store', () => ({
   issue: vi.fn(),
 }))
 vi.mock('../../src/questions/plans-store', () => ({ readHost: vi.fn() }))
+vi.mock('../../src/play/marking-store', () => ({
+  extendBallot: vi.fn(),
+  override: vi.fn(),
+  reserveJoker: vi.fn(),
+  rule: vi.fn(),
+  vote: vi.fn(),
+}))
+vi.mock('../../src/play/finale-store', () => ({ guess: vi.fn(), hostFinale: vi.fn() }))
 vi.mock('../../src/play/store', () => ({
   admit: vi.fn(),
   finishRound: vi.fn(),
@@ -256,7 +266,7 @@ test('host play commands, starts and admissions publish only on success', async 
   expect((await send({ action: 'play', command: 'explode' })).status).toBe(400)
   vi.mocked(hostCommand).mockResolvedValueOnce({ roomId: 'room', revision: 5 })
   expect((await send({ action: 'play', command: 'close' })).status).toBe(200)
-  expect(hostCommand).toHaveBeenLastCalledWith('session', 'close')
+  expect(hostCommand).toHaveBeenLastCalledWith('session', 'close', {})
   vi.mocked(startGame).mockResolvedValueOnce({ error: 'empty' })
   expect((await send({ action: 'start' })).status).toBe(409)
   vi.mocked(admit).mockResolvedValueOnce({ roomId: 'room', revision: 6 })
@@ -276,4 +286,48 @@ test('views pass the connection mode and announce transitions they materialised'
   await send({ action: 'view', live: false })
   expect(readLobby).toHaveBeenCalledWith('session', false)
   expect(publish).toHaveBeenCalledWith('room', 'changed', { revision: 12 })
+})
+
+test('marking commands are validated, routed to the session and refused clearly', async () => {
+  vi.mocked(hostCommand).mockResolvedValueOnce({ error: 'pending' })
+  const pending = await send({ action: 'play', command: 'results' })
+  expect(pending.status).toBe(409)
+  expect((await pending.json()).error).toMatch(/ruling or a vote/)
+  vi.mocked(hostCommand).mockResolvedValueOnce({ roomId: 'room', revision: 3 })
+  await send({ action: 'play', command: 'end', discard: true })
+  expect(hostCommand).toHaveBeenLastCalledWith('session', 'end', { discard: true })
+  vi.mocked(hostCommand).mockResolvedValueOnce({ error: 'outdated' })
+  const stale = await send({ action: 'play', command: 'present', expect: 4 })
+  expect(stale.status).toBe(409)
+  expect(hostCommand).toHaveBeenLastCalledWith('session', 'present', { expect: 4 })
+  vi.mocked(rule).mockResolvedValueOnce({ roomId: 'room', revision: 4 })
+  await send({ action: 'rule', position: 2, group: 'shakespeare', correct: true })
+  expect(rule).toHaveBeenCalledWith('session', 2, 'shakespeare', true)
+  expect((await send({ action: 'override', position: 0, change: { accept: '   ' } })).status).toBe(
+    400,
+  )
+  expect(
+    (await send({ action: 'override', position: 0, change: { voided: true, accept: 'x' } })).status,
+  ).toBe(400)
+  vi.mocked(override).mockResolvedValueOnce({ error: 'forbidden' })
+  expect((await send({ action: 'override', position: 0, change: { voided: true } })).status).toBe(
+    403,
+  )
+  vi.mocked(vote).mockResolvedValueOnce({ error: 'closed' })
+  expect((await send({ action: 'vote', position: 0, accept: true })).status).toBe(409)
+  expect((await send({ action: 'joker', round: 12 })).status).toBe(400)
+  vi.mocked(reserveJoker).mockResolvedValueOnce({ roomId: 'room', revision: 5 })
+  expect((await send({ action: 'joker', round: null })).status).toBe(200)
+})
+
+test('finale commands are validated and routed; an exhausted tie-break pool explains itself', async () => {
+  expect((await send({ action: 'finale', command: 'crown' })).status).toBe(400)
+  expect((await send({ action: 'guess', value: 'lots' })).status).toBe(400)
+  vi.mocked(hostFinale).mockResolvedValueOnce({ error: 'exhausted' })
+  const exhausted = await send({ action: 'finale', command: 'tiebreak' })
+  expect(exhausted.status).toBe(409)
+  expect((await exhausted.json()).error).toMatch(/joint winners/)
+  vi.mocked(guess).mockResolvedValueOnce({ roomId: 'room', revision: 2 })
+  expect((await send({ action: 'guess', value: 775 })).status).toBe(200)
+  expect(guess).toHaveBeenCalledWith('session', 775)
 })

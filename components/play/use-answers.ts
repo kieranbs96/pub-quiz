@@ -7,7 +7,9 @@ import { roomRequest } from '@/src/rooms/client'
 
 const debounceMs = 500
 const retryMs = 3_000
-const heldRetryMs = 10_000
+// A pause can begin and end between two refreshes, so held drafts retry on their own too.
+const heldRetryMs = 3_000
+const maxRetryMs = 30_000
 const draftPrefix = 'pub-quiz:drafts:'
 type Sheet = NonNullable<GameView['sheet']>
 
@@ -66,12 +68,20 @@ export function useAnswers(game: GameView, sheet: Sheet, refresh: () => void) {
   })
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>())
   const lastSeq = useRef(0)
+  const attempts = useRef(new Map<number, number>())
   const retry = useRef<(position: number) => void>(() => undefined)
   // Parents may pass a fresh callback each render; keep timers and callbacks independent of that.
   const refreshLatest = useRef(refresh)
   useEffect(() => {
     refreshLatest.current = refresh
   }, [refresh])
+
+  // Retries back off (3 s, 6 s, 12 s … up to 30 s) so a long pause or outage stays quiet.
+  const backoff = useCallback((position: number, base: number) => {
+    const tries = (attempts.current.get(position) ?? 0) + 1
+    attempts.current.set(position, tries)
+    return Math.min(base * 2 ** (tries - 1), maxRetryMs)
+  }, [])
 
   const update = useCallback((position: number, patch: (e: Entry | undefined) => Entry) => {
     const next = { ...state.current.entries, [position]: patch(state.current.entries[position]) }
@@ -116,6 +126,7 @@ export function useAnswers(game: GameView, sheet: Sheet, refresh: () => void) {
       const current = state.current.entries[position]
       if (!current || current.seq !== seq) return // a newer edit is on its way
       if (!result.error) {
+        attempts.current.delete(position)
         update(position, (e) => ({ ...(e ?? entry), status: 'saved' }))
       } else if (result.status === 409 && /newer/.test(result.error)) {
         update(position, (e) => ({ ...(e ?? entry), status: 'saved' }))
@@ -125,14 +136,14 @@ export function useAnswers(game: GameView, sheet: Sheet, refresh: () => void) {
         update(position, (e) => ({ ...(e ?? entry), status: 'held' }))
         timers.current.set(
           position,
-          setTimeout(() => retry.current(position), heldRetryMs),
+          setTimeout(() => retry.current(position), backoff(position, heldRetryMs)),
         )
       } else if (result.status === 0 || result.status === 429 || (result.status ?? 0) >= 500) {
         update(position, (e) => ({ ...(e ?? entry), status: 'offline' }))
         if (state.current.accepting)
           timers.current.set(
             position,
-            setTimeout(() => retry.current(position), retryMs),
+            setTimeout(() => retry.current(position), backoff(position, retryMs)),
           )
       } else {
         update(position, (e) => ({
@@ -142,7 +153,7 @@ export function useAnswers(game: GameView, sheet: Sheet, refresh: () => void) {
         }))
       }
     },
-    [update],
+    [update, backoff],
   )
 
   useEffect(() => {

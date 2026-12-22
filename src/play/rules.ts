@@ -3,7 +3,7 @@ export const graceMs = 3_000
 export const countdownMs = 30_000
 export const hostLostMs = 60_000
 
-export type Stage = 'intro' | 'answering' | 'finalising' | 'locked'
+export type Stage = 'intro' | 'answering' | 'finalising' | 'locked' | 'results'
 export type Game = {
   status: 'playing' | 'finished'
   round: number
@@ -15,9 +15,25 @@ export type Game = {
   pausedAt: Date | null
   pausedRemainingMs: number | null
   pauseReason: 'host' | 'manual' | null
+  // Answers revealed in the current round, after locking.
+  revealed: number
+  // Last round that counts (lower after an early finish) and any discarded round.
+  scoredLast: number
+  discarded: number | null
 }
 export type HostCommand =
-  'present' | 'countdown' | 'extend' | 'cancel' | 'close' | 'next' | 'pause' | 'resume'
+  | 'present'
+  | 'countdown'
+  | 'extend'
+  | 'cancel'
+  | 'close'
+  | 'next'
+  | 'pause'
+  | 'resume'
+  | 'reveal'
+  | 'revealAll'
+  | 'results'
+  | 'end'
 export type Refusal = { error: 'stage' | 'paused' | 'end' | 'finished' }
 
 const later = (date: Date, ms: number) => new Date(date.getTime() + ms)
@@ -68,17 +84,49 @@ function presentNext(game: Game): Game | Refusal {
 }
 
 function nextRound(game: Game): Game | Refusal {
+  if (game.stage !== 'results') return { error: 'stage' }
+  if (game.round >= game.scoredLast) return { ...game, status: 'finished' }
+  return { ...game, round: game.round + 1, stage: 'intro', visible: 0, revealed: 0, lockAt: null }
+}
+
+function reveal(game: Game, all: boolean): Game | Refusal {
   if (game.stage !== 'locked') return { error: 'stage' }
-  if (game.round + 1 >= game.counts.length) return { ...game, status: 'finished' }
-  return { ...game, round: game.round + 1, stage: 'intro', visible: 0, lockAt: null }
+  if (game.revealed >= game.visible) return { error: 'end' }
+  return { ...game, revealed: all ? game.visible : game.revealed + 1 }
+}
+
+// Q49: keep the current round (it is marked and finishes the quiz) or discard it.
+function endEarly(game: Game, discard: boolean): Game | Refusal {
+  const unplayed = game.stage === 'intro' && game.visible === 0
+  // Published results are final: a round at its results stage can only be kept (Q49).
+  if ((discard && game.stage !== 'results') || unplayed) {
+    return {
+      ...game,
+      status: 'finished',
+      scoredLast: game.round - 1,
+      discarded: discard && !unplayed ? game.round : null,
+      countdownEndsAt: null,
+      pausedAt: null,
+      pausedRemainingMs: null,
+      pauseReason: null,
+    }
+  }
+  const kept = { ...game, scoredLast: game.round }
+  return game.stage === 'results' ? { ...kept, status: 'finished' } : kept
 }
 
 // Host commands apply to an already settled game.
-export function apply(game: Game, command: { action: HostCommand }, now: Date): Game | Refusal {
+export function apply(
+  game: Game,
+  command: { action: HostCommand; discard?: boolean },
+  now: Date,
+): Game | Refusal {
   if (game.status !== 'playing') return { error: 'finished' }
   const answering = game.stage === 'answering'
   const counting = answering && !!game.countdownEndsAt
   switch (command.action) {
+    case 'end':
+      return endEarly(game, command.discard ?? false)
     case 'resume':
       return game.pausedAt ? resume(game, now) : { error: 'stage' }
     case 'pause':
@@ -103,6 +151,15 @@ export function apply(game: Game, command: { action: HostCommand }, now: Date): 
       return answering && game.visible > 0 ? finalise(game, now) : { error: 'stage' }
     case 'next':
       return nextRound(game)
+    case 'reveal':
+      return reveal(game, false)
+    case 'revealAll':
+      return reveal(game, true)
+    case 'results':
+      // The store additionally requires every review and ballot to be settled.
+      return game.stage === 'locked' && game.revealed >= game.visible
+        ? { ...game, stage: 'results' }
+        : { error: 'stage' }
   }
 }
 

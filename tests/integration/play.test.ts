@@ -1,101 +1,14 @@
-import { randomBytes } from 'node:crypto'
-import { inArray, sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { afterAll, expect, test } from 'vitest'
-import { assertDevelopment } from '../../src/access/development'
-import { sessions } from '../../src/access/schema'
-import { database } from '../../src/database'
-import type { Question } from '../../src/questions/editorial'
-import { preparations } from '../../src/questions/plan-schema'
-import { preset } from '../../src/questions/setup'
 import { admit, finishRound, hostCommand, saveAnswer, startGame } from '../../src/play/store'
 import { randomIdentity } from '../../src/rooms/identity'
-import { codeLeases, rooms } from '../../src/rooms/schema'
-import { change, createRoom, join, readLobby } from '../../src/rooms/store'
+import { change, join, readLobby } from '../../src/rooms/store'
+import { cleanup, db, game, guest, room } from './fixtures'
 
-// Real PostgreSQL on the approved development branch only. Synthetic data, removed afterwards.
-assertDevelopment(process.env)
-const db = database()
-const sessionIds: string[] = []
-const roomIds: string[] = []
-const base = {
-  category: 'Geography' as const,
-  regionTags: ['uk'] as ['uk'],
-  difficulty: 'easy' as const,
-  explanation: 'Fixture',
-  source: { publisher: 'Fixture', title: 'Fixture', url: 'https://example.org' },
-  status: 'draft' as const,
-  lastVerifiedAt: null,
-}
-const fixture = (n: number): Question[] => [
-  {
-    ...base,
-    id: `fixture-00${n}-001`,
-    type: 'free_text',
-    prompt: `Free ${n}`,
-    answer: 'A',
-    acceptedAnswers: [],
-  },
-  {
-    ...base,
-    id: `fixture-00${n}-002`,
-    type: 'multiple_choice',
-    prompt: `Choice ${n}`,
-    answer: 'B',
-    options: ['A', 'B', 'C', 'D'],
-  },
-  {
-    ...base,
-    id: `fixture-00${n}-003`,
-    type: 'numerical',
-    prompt: `Number ${n}`,
-    answer: 7,
-    unit: 'things',
-    tolerance: 0,
-  },
-]
-const setup = {
-  ...preset('rehearsal'),
-  rounds: preset('rehearsal').rounds.map((r) => ({ ...r, count: 5 })),
-}
-const plan = { setup, rows: [fixture(1), fixture(2).slice(0, 2)], exposed: [], history: [] }
-
-async function guest() {
-  const [row] = await db
-    .insert(sessions)
-    .values({ digest: randomBytes(32).toString('hex'), expiresAt: sql`now() + interval '1 hour'` })
-    .returning({ id: sessions.id })
-  sessionIds.push(row!.id)
-  return row!.id
-}
-async function room() {
-  const host = await guest()
-  await db.insert(preparations).values({ owner: host, snapshot: plan })
-  const made = await createRoom(host, randomIdentity())
-  if ('error' in made) throw new Error(made.error)
-  roomIds.push(made.roomId)
-  const [{ code }] = (
-    await db.execute<{ code: string }>(sql`select code from rooms where id = ${made.roomId}`)
-  ).rows as [{ code: string }]
-  const player = await guest()
-  await join(player, { code }, { as: 'team', team: { ...randomIdentity(), name: 'Players' } })
-  return { host, player, code, roomId: made.roomId }
-}
-const game = async (roomId: string) =>
-  (
-    await db.execute(
-      sql`select * from games where room_id = ${roomId} order by sequence desc limit 1`,
-    )
-  ).rows[0] as Record<string, unknown>
 const answer = (session: string, position: number, value: unknown, seq: number, round = 0) =>
   saveAnswer(session, { round, position, value, seq })
 
-afterAll(async () => {
-  if (roomIds.length) {
-    await db.delete(codeLeases).where(inArray(codeLeases.roomId, roomIds))
-    await db.delete(rooms).where(inArray(rooms.id, roomIds))
-  }
-  if (sessionIds.length) await db.delete(sessions).where(inArray(sessions.id, sessionIds))
-})
+afterAll(cleanup)
 
 test('only the host starts, once, freezing the questions and entering every team', async () => {
   const { host, player, roomId } = await room()
@@ -229,11 +142,15 @@ test('finish round is a signal, progress counts answers, and rounds advance to t
   await hostCommand(host, 'close')
   await db.execute(sql`update games set lock_at = now() where room_id = ${roomId}`)
   expect(await finishRound(player, false)).toEqual({ error: 'closed' })
+  await hostCommand(host, 'revealAll')
+  await hostCommand(host, 'results')
   expect(await hostCommand(host, 'next')).toHaveProperty('revision')
   expect(await game(roomId)).toMatchObject({ round: 1, stage: 'intro', visible: 0 })
   await hostCommand(host, 'present')
   await hostCommand(host, 'close')
   await db.execute(sql`update games set lock_at = now() where room_id = ${roomId}`)
+  await hostCommand(host, 'revealAll')
+  await hostCommand(host, 'results')
   expect(await hostCommand(host, 'next')).toHaveProperty('revision')
   expect(await game(roomId)).toMatchObject({ status: 'finished' })
   expect(await change(player, { action: 'leave' })).toHaveProperty('revision')

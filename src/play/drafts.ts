@@ -53,3 +53,11 @@ export function parseNumber(text: string): number | null {
   const value = Number(cleaned)
   return Number.isFinite(value) ? value : Number.NaN
 }
+
+// The earliest server deadline still ahead of the server's clock; past ones never re-trigger.
+export function nextDeadline(serverNow: string, deadlines: (string | null | undefined)[]) {
+  const now = Date.parse(serverNow)
+  return deadlines
+    .filter((d): d is string => !!d && Date.parse(d) > now)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0]
+}

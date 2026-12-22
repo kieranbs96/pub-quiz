@@ -16,6 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:integration": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.integration.config.mts",
+    "load": "tsx scripts/load.ts",
     "questions:validate": "tsx scripts/questions.ts",
     "questions:stats": "tsx scripts/questions.ts --stats",
     "questions:seed": "tsx --env-file=.env.local scripts/questions.ts --seed",

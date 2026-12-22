@@ -15,7 +15,13 @@ export default defineConfig({
     fileParallelism: false,
     coverage: {
       provider: 'v8',
-      include: ['src/rooms/store.ts', 'src/play/store.ts', 'src/play/read.ts'],
+      include: [
+        'src/rooms/store.ts',
+        'src/play/store.ts',
+        'src/play/read.ts',
+        'src/play/marking-store.ts',
+        'src/play/finale-store.ts',
+      ],
       thresholds: { branches: 80, functions: 80, lines: 80, statements: 80 },
     },
   },

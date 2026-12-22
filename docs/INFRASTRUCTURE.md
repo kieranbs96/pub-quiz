@@ -51,6 +51,19 @@ Require the shared host passcode for new hosts; rate-limit hosting, joining and 
 - If authoritative storage fails, do not acknowledge unsaved answers, finalise scores or reveal a round prematurely. Show degraded status if reachable; preserve local drafts and retry only while server rules still permit. A complete hosting outage may also prevent rendering the notice. No uninterrupted-play guarantee.
 - Enforce 24-hour inactivity expiry, 24-hour code cooldown after closure and 30-day shared-result expiry on access, not only via cleanup. Reclaim expired data in bounded, repeatable batches. [Hobby schedules](https://vercel.com/docs/schedules/limits) have jitter and run limits; do not use them for round deadlines.
 
+## M12 quota review
+
+Measured on 22 December 2026 against a local production build (see [release readiness](RELEASE.md)); provider dashboards were not inspected by an agent.
+
+| Resource | Measured or derived use | Free allowance | Headroom |
+| --- | --- | --- | --- |
+| Vercel function invocations | Worst case, every phone polling: about 1,400 requests a minute for a 20-team room during play; with Ably live, heartbeats fall to about 3 a minute per device plus coalesced refreshes. A two-hour 20-team night is roughly 10,000–30,000 requests with Ably working, up to about 170,000 if every phone polls throughout. | 1M a month | Several nights a month even in the worst case; polling-heavy nights consume it fastest. |
+| Neon compute | Active only while requests arrive; scales to zero after five idle minutes. A two-hour night keeps one small compute awake for about two hours. | 100 CU-hours a month | Dozens of nights at the minimum compute size. |
+| Ably messages | About 205 change notifications per 10-question round in a 20-team room, roughly 4,300 messages including every subscriber; about 25,000–45,000 for a five-round night. | 6M a month; 500 concurrent connections | Over 100 such nights a month. |
+| Ably monthly active users | One client ID per guest session (HMAC of the session), so each device counts once a day at most. | 500 a month | About 20 full nights of new devices a month. |
+
+Polling is the main cost driver: keep Ably healthy, and watch Vercel and Neon usage if a night falls back to polling for long periods.
+
 ## Privacy and pre-deployment checks (Q74)
 
 Use Web Analytics for traffic and Speed Insights for performance. Record aggregate quiz starts/completions, team counts, duration, categories, accuracy by difficulty, disputes and connectivity outcomes in Neon. Keep team names, submissions, credentials, room codes, invite and results tokens out of analytics, error context, breadcrumbs and URLs sent to third parties. Suppress sensitive routes if redaction cannot be verified. No session recording or advertising trackers.

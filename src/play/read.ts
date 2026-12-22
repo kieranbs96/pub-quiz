@@ -3,8 +3,11 @@ import { and, asc, count, desc, eq, isNotNull, sql } from 'drizzle-orm'
 import { bump, reads } from '../rooms/connection'
 import { memberships, teams } from '../rooms/schema'
 import { settle } from './rules'
+import { readFinale } from './finale-store'
+import { scoresFor } from './marking-store'
 import { answers, entrants, gameItems, games } from './schema'
 import { changed, toGame } from './store'
+import type { Game } from './rules'
 import type { Answer, PlayState } from './view'
 
 type Reader = {
@@ -20,11 +23,15 @@ const asDate = (value: unknown) => new Date(value as string)
 // A returning host records presence first and gets the previous heartbeat back from the same
 // statement, so no other reader can observe the resumed game with a stale host heartbeat.
 async function hostReturn(membershipId: string) {
-  const { rows } = await reads().execute<{ previous: string }>(sql`
-    with old as (select seen_at from ${memberships} where id = ${membershipId} for update)
-    update ${memberships} set seen_at = now() where id = ${membershipId}
-    returning (select seen_at from old) as previous`)
-  return rows[0] ? asDate(rows[0].previous) : new Date(0)
+  // The joined subquery reads the heartbeat in the statement's snapshot, before this update.
+  // (A scalar subquery on a locking CTE in RETURNING yields null here, which would read as 1970.)
+  const { rows } = await reads().execute<{ previous: string | null }>(sql`
+    update ${memberships} m set seen_at = now()
+    from (select seen_at as previous from ${memberships} where id = ${membershipId}) old
+    where m.id = ${membershipId}
+    returning old.previous`)
+  const previous = rows[0]?.previous
+  return previous ? asDate(previous) : undefined
 }
 
 // Settle the latest game at the server's time. Overdue transitions are written once, guarded by
@@ -51,6 +58,7 @@ async function settled(reader: Reader) {
   let game = settle(stored, now, { hostSeen: previous ?? asDate(found.hostSeen) })
   if (reader.role === 'host') game = settle(game, now, { hostSeen: now })
   let advanced: { roomId: string; revision: number } | undefined
+  let version = row.version
   if (changed(stored, game)) {
     const written = await db
       .update(games)
@@ -65,9 +73,20 @@ async function settled(reader: Reader) {
       })
       .where(and(eq(games.id, row.id), eq(games.version, row.version)))
       .returning({ id: games.id })
-    if (written.length) advanced = await bump(db, reader.roomId)
+    if (written.length) {
+      advanced = await bump(db, reader.roomId)
+      version = row.version + 1
+    } else {
+      // Another reader settled first: report the current version, or the host's next
+      // command would be refused as outdated.
+      const [current] = await db
+        .select({ version: games.version })
+        .from(games)
+        .where(eq(games.id, row.id))
+      version = current?.version ?? row.version
+    }
   }
-  return { row, game, advanced, now }
+  return { row, game, advanced, now, version }
 }
 
 async function hostDetail(gameId: string, round: number, roomId: string) {
@@ -113,12 +132,57 @@ async function hostDetail(gameId: string, round: number, roomId: string) {
   return { progress, polling: polling?.total ?? 0, admissions }
 }
 
+async function fullMarking(
+  gameId: string,
+  game: Game,
+  settings: { joker: boolean },
+  hostTeam: string | null,
+  now: Date,
+  teamId: string | undefined,
+): Promise<NonNullable<PlayState['marking']>> {
+  const marked = await scoresFor(reads(), gameId, game, settings, hostTeam, now)
+  return {
+    outcome: marked.current,
+    scores: marked.scores,
+    jokers: Object.entries(marked.reservations).map(([team, reserved]) => ({
+      teamId: team,
+      reserved,
+    })),
+    jokersEnabled: settings.joker,
+    myVotes: teamId
+      ? marked.votes
+          .filter((v) => v.round === game.round && v.voterTeamId === teamId)
+          .map((v) => ({ position: v.position, accept: v.accept }))
+      : [],
+    hostTeam,
+  }
+}
+
+async function lightMarking(
+  gameId: string,
+  settings: { joker: boolean },
+  hostTeam: string | null,
+): Promise<NonNullable<PlayState['marking']>> {
+  const reservations = await reads()
+    .select({ teamId: entrants.teamId, reserved: entrants.jokerRound })
+    .from(entrants)
+    .where(eq(entrants.gameId, gameId))
+  return {
+    outcome: { marks: {}, reviews: [], ballots: [], percent: {}, pending: false, voided: [] },
+    scores: [],
+    jokers: reservations,
+    jokersEnabled: settings.joker,
+    myVotes: [],
+    hostTeam,
+  }
+}
+
 export async function readPlay(
   reader: Reader,
 ): Promise<{ play: PlayState | null; advanced?: { roomId: string; revision: number } }> {
   const found = await settled(reader)
   if (!found) return { play: null }
-  const { row, game, advanced, now } = found
+  const { row, game, advanced, now, version } = found
   const db = reads()
   const items = await db
     .select({ payload: gameItems.payload })
@@ -149,12 +213,38 @@ export async function readPlay(
     reader.role === 'host'
       ? await hostDetail(row.id, game.round, reader.roomId)
       : { progress: [], polling: 0, admissions: [] }
+  // Marks and scores are rebuilt from answers and decisions on every read.
+  const [hostMember] = await db
+    .select({ teamId: memberships.teamId })
+    .from(memberships)
+    .where(and(eq(memberships.roomId, reader.roomId), eq(memberships.role, 'host')))
+  const hostTeam = reader.hostRole === 'playing' ? (hostMember?.teamId ?? null) : null
+  // Full marking only once a round is locked (or the quiz is over); while questions are open,
+  // only joker reservations matter, so polling devices stay cheap.
+  // An always-visible leaderboard on the shared display also needs totals mid-round.
+  const standingsLive = reader.role === 'display' && row.settings.leaderboard === 'always'
+  const marking =
+    game.stage === 'locked' ||
+    game.stage === 'results' ||
+    game.status === 'finished' ||
+    standingsLive
+      ? await fullMarking(row.id, game, row.settings, hostTeam, now, entrant?.teamId)
+      : await lightMarking(row.id, row.settings, hostTeam)
+  const finale = await readFinale(row.id, row)
   const play: PlayState = {
     now,
+    marking,
+    finale,
     hostRole: reader.hostRole,
     role: reader.role,
     categories: row.settings.rounds.map((r) => r.category),
-    game: { ...game, sequence: row.sequence, id: row.id },
+    leaderboard: row.settings.leaderboard,
+    game: {
+      ...game,
+      sequence: row.sequence,
+      id: row.id,
+      version,
+    },
     items: items.map((i) => i.payload),
     entrant: entrant ?? null,
     answers: own.map((a) => ({ ...a, value: a.value ?? null })),

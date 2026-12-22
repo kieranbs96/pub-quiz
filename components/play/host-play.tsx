@@ -6,6 +6,7 @@ import type { RoomCommandInput } from '@/src/rooms/client'
 import type { OpenLobby } from '@/src/rooms/view'
 import { Button } from '../ui/button'
 import { useConfirm } from '../lobby/use-confirm'
+import { EndEarly, HostReview, RoundTable } from './host-review'
 import { secondsLeft, useServerClock } from './stage-banner'
 
 type Send = (command: RoomCommandInput) => Promise<{ error?: string }>
@@ -80,10 +81,39 @@ function Controls({
       </Button>
     )
   if (game.stage === 'finalising') return <p role="status">Finalising answers…</p>
-  if (game.stage === 'locked')
+  if (game.stage === 'locked') {
+    const pending = host.review?.pending ?? false
+    return (
+      <>
+        {game.revealed < game.visible && (
+          <>
+            <Button onClick={() => play('reveal')}>Reveal answer {game.revealed + 1}</Button>
+            <Button variant="outline" onClick={() => play('revealAll')}>
+              Reveal all answers
+            </Button>
+          </>
+        )}
+        {game.revealed >= game.visible && (
+          <Button
+            disabled={pending}
+            aria-describedby={pending ? 'results-blocked' : undefined}
+            onClick={() => play('results')}
+          >
+            Show round results
+          </Button>
+        )}
+        {game.revealed >= game.visible && pending && (
+          <p id="results-blocked" className="w-full text-subtle">
+            Rule on every answer under review, or wait for the vote, first.
+          </p>
+        )}
+      </>
+    )
+  }
+  if (game.stage === 'results')
     return (
       <Button onClick={() => play('next')}>
-        {game.round + 1 < game.rounds ? `Start round ${game.round + 2}` : 'Finish quiz'}
+        {game.round < game.lastRound ? `Start round ${game.round + 2}` : 'Finish quiz'}
       </Button>
     )
   const more = game.visible < game.count
@@ -158,7 +188,7 @@ export function HostPlay({ game, view, send }: { game: GameView; view: OpenLobby
   if (!host) return null
   // Controls swap as the round moves on; if the focused button vanished, keep focus nearby.
   const play = (command: PlayCommand) =>
-    void send({ action: 'play', command }).then(() => {
+    void send({ action: 'play', command, expect: game.version }).then(() => {
       if (document.activeElement === document.body) document.getElementById('host-play')?.focus()
     })
   const names = new Map(view.teams.map((t) => [t.id, `${t.emoji} ${t.name}`]))
@@ -173,36 +203,47 @@ export function HostPlay({ game, view, send }: { game: GameView; view: OpenLobby
       <div className="flex flex-wrap gap-3">
         <Controls game={game} host={host} play={play} />
       </div>
+      {game.stage === 'intro' && host.jokers.length > 0 && (
+        <p className="text-subtle">
+          Jokers decided: {host.jokers.filter((j) => j.decided).length} of {host.jokers.length}{' '}
+          teams. Choices stay private until results.
+        </p>
+      )}
+      <HostReview game={game} host={host} send={send} />
+      <RoundTable game={game} view={view} />
+      <EndEarly game={game} send={send} />
       <Admissions admissions={host.admissions} send={send} />
-      <table className="w-full text-left">
-        <caption className="sr-only">Progress this round. Answers stay private.</caption>
-        <thead className="label text-subtle">
-          <tr>
-            <th scope="col">Team</th>
-            <th scope="col">Answered</th>
-            <th scope="col">Finished</th>
-          </tr>
-        </thead>
-        <tbody>
-          {host.progress.map((row) => (
-            <tr key={row.teamId} className="border-t border-line">
-              <td className="py-2 pr-2">{names.get(row.teamId) ?? 'Team'}</td>
-              <td className="py-2 font-mono tabular-nums">
-                {row.answered}/{game.visible}
-              </td>
-              <td className="py-2">
-                {row.finished ? (
-                  <span className="inline-flex items-center gap-1 text-(--success)">
-                    <Check size={16} aria-hidden /> Finished
-                  </span>
-                ) : (
-                  <span className="text-subtle">Not yet</span>
-                )}
-              </td>
+      {(game.stage === 'answering' || game.stage === 'finalising') && (
+        <table className="w-full text-left">
+          <caption className="sr-only">Progress this round. Answers stay private.</caption>
+          <thead className="label text-subtle">
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Answered</th>
+              <th scope="col">Finished</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {host.progress.map((row) => (
+              <tr key={row.teamId} className="border-t border-line">
+                <td className="py-2 pr-2">{names.get(row.teamId) ?? 'Team'}</td>
+                <td className="py-2 font-mono tabular-nums">
+                  {row.answered}/{game.visible}
+                </td>
+                <td className="py-2">
+                  {row.finished ? (
+                    <span className="inline-flex items-center gap-1 text-(--success)">
+                      <Check size={16} aria-hidden /> Finished
+                    </span>
+                  ) : (
+                    <span className="text-subtle">Not yet</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {host.polling > 0 && (
         <p className="text-subtle">
           {host.polling === 1 ? 'One team is' : `${host.polling} teams are`} on a slow connection.

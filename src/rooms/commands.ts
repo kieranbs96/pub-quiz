@@ -12,7 +12,12 @@ const hostPlay = [
   'next',
   'pause',
   'resume',
+  'reveal',
+  'revealAll',
+  'results',
+  'end',
 ] as const
+const position = z.int().min(0).max(14)
 
 const code = z
   .string()
@@ -38,7 +43,36 @@ export const roomCommand = z.discriminatedUnion('action', [
   // Devices report whether they are on live updates, so the host can be warned about polling.
   z.strictObject({ action: z.literal('view'), live: z.boolean().optional() }),
   z.strictObject({ action: z.literal('start') }),
-  z.strictObject({ action: z.literal('play'), command: z.enum(hostPlay) }),
+  z.strictObject({
+    action: z.literal('play'),
+    command: z.enum(hostPlay),
+    discard: z.boolean().optional(),
+    // The game version the host was looking at; commands against an older state are refused (M11).
+    expect: z.int().min(0).optional(),
+  }),
+  z.strictObject({
+    action: z.literal('rule'),
+    position,
+    group: z.string().max(answerLength * 4),
+    correct: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal('override'),
+    position,
+    change: z.union([
+      z.strictObject({ accept: z.string().trim().min(1).max(answerLength) }),
+      z.strictObject({ voided: z.boolean() }),
+    ]),
+  }),
+  z.strictObject({ action: z.literal('vote'), position, accept: z.boolean() }),
+  z.strictObject({ action: z.literal('ballot'), position }),
+  z.strictObject({ action: z.literal('joker'), round: z.int().min(0).max(9).nullable() }),
+  z.strictObject({
+    action: z.literal('finale'),
+    command: z.enum(['tiebreak', 'resolve', 'extendTiebreak', 'share', 'step', 'skip']),
+    expect: z.int().min(0).optional(),
+  }),
+  z.strictObject({ action: z.literal('guess'), value: z.number().finite() }),
   z.strictObject({
     action: z.literal('answer'),
     round: z.int().min(0).max(9),

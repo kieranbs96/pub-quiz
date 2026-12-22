@@ -4,7 +4,7 @@ Design for Drizzle ORM, Drizzle Kit migrations and `@neondatabase/serverless`. T
 
 ## Relations and invariants
 
-M06 implements `rooms`, `code_leases`, `teams` and `memberships` on development (migration `0002_lobby`). The room holds the frozen plan privately; projections never select it. M07 adds `games`, `game_items` (frozen question revisions), `entrants` and `answers` (migration `0003_play`), pending memberships for late arrivals and each device's live/polling flag. Device generations arrive with Phase 2 transfer.
+M06 implements `rooms`, `code_leases`, `teams` and `memberships` on development (migration `0002_lobby`). The room holds the frozen plan privately; projections never select it. M07 adds `games`, `game_items` (frozen question revisions), `entrants` and `answers` (migration `0003_play`), pending memberships for late arrivals and each device's live/polling flag. M08 adds `rulings`, `votes` and `ballot_voters` (voters fixed when a ballot opens; votes survive a team leaving), game-only overrides and ballot deadlines on `game_items`, joker reservations on `entrants`, and reveal and early-finish fields on `games` (migrations `0004_marking`, `0005_ballot_voters`). Marks and scores are never stored: they are rebuilt from answers and decisions on read. M10 adds `tiebreaks` and `tiebreak_guesses`, plus finale stage, ceremony step, winners, a shared flag and frozen final places on `games` (migrations `0006_finale`, `0007_finale_places`). Device generations arrive with Phase 2 transfer.
 
 | Relation | Principal fields and constraints |
 |---|---|

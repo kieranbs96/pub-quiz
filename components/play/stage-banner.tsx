@@ -29,7 +29,11 @@ function status(game: GameView, left: number | null) {
   if (game.paused) return 'The host has paused the quiz.'
   if (game.stage === 'intro') return 'Get ready. The host will release the first question.'
   if (game.stage === 'finalising') return 'Finalising answers…'
-  if (game.stage === 'locked') return 'Answers are locked. Marking comes next.'
+  if (game.stage === 'locked')
+    return game.revealed
+      ? `${game.revealed} of ${game.visible} answers revealed`
+      : 'Answers are locked. Marking comes next.'
+  if (game.stage === 'results') return 'Round results'
   if (left !== null) return left > 0 ? `Last call: ${left} seconds left` : 'Finalising answers…'
   return `${game.visible} of ${game.count} questions released`
 }
@@ -56,22 +60,26 @@ export function StageBanner({ game, large = false }: { game: GameView; large?: b
   const spoken = useAnnouncement(game, left)
   return (
     <section aria-labelledby="round-heading" className="grid gap-2">
-      <p className="label text-secondary">
+      <p
+        className={
+          large ? 'label text-[clamp(1rem,1.4vw,2.5rem)]! text-secondary' : 'label text-secondary'
+        }
+      >
         Round {game.round + 1} of {game.rounds}
       </p>
       <h2
         id="round-heading"
-        className={`font-display font-bold ${large ? 'text-6xl' : 'text-4xl'}`}
+        className={`font-display font-bold ${large ? 'text-[clamp(2.25rem,4vw,7rem)]' : 'text-4xl'}`}
       >
         {game.category}
       </h2>
       <p
-        className={`flex items-center gap-2 font-medium ${large ? 'text-3xl' : 'text-lg'} ${left !== null && left <= 10 ? 'text-(--highlight)' : ''}`}
+        className={`flex items-center gap-2 font-medium ${large ? 'text-[clamp(1.5rem,2.2vw,4rem)]' : 'text-lg'} ${left !== null && left <= 10 ? 'text-(--highlight)' : ''}`}
       >
         {game.paused ? (
-          <Pause size={20} aria-hidden />
+          <Pause size="1em" aria-hidden />
         ) : left !== null ? (
-          <Timer size={20} aria-hidden />
+          <Timer size="1em" aria-hidden />
         ) : null}
         <span aria-hidden={left !== null}>{status(game, left)}</span>
       </p>

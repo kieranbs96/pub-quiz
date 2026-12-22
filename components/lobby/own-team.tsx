@@ -129,9 +129,6 @@ export function HostControls({
       {view.game?.finished && view.game.host && (
         <Admissions admissions={view.game.host.admissions} send={send} />
       )}
-      {view.game?.finished && (
-        <p role="status">Quiz complete. Marking and results arrive in a later milestone.</p>
-      )}
       <div className="flex flex-wrap gap-3">
         {!view.game && (
           <Button

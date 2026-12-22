@@ -10,8 +10,9 @@ import { ReactionBar, ReactionStream, type QuickReaction } from '@/components/lo
 import { QrCode, RoomCode, groupCode, inviteLink } from '@/components/lobby/room-code'
 import { Roster } from '@/components/lobby/roster'
 import { useLobby, type Connection } from '@/components/lobby/use-lobby'
+import { DisplayScreen } from '@/components/display/display-screen'
+import { FinaleView } from '@/components/finale/finale'
 import { PlayArea } from '@/components/play/play-area'
-import { StageBanner } from '@/components/play/stage-banner'
 import { Button } from '@/components/ui/button'
 import type { OpenLobby } from '@/src/rooms/view'
 
@@ -67,6 +68,8 @@ function Rounds({ view }: { view: OpenLobby }) {
 }
 
 function Display({ view, lobby }: { view: OpenLobby; lobby: ReturnType<typeof useLobby> }) {
+  // Once a quiz has started, the screen follows the host's presentation instead of the lobby.
+  if (view.game) return <DisplayScreen game={view.game} view={view} reactions={lobby.reactions} />
   return (
     <main data-display="" className="grid min-h-dvh gap-10 px-[5%] py-10">
       <div className="grid items-center gap-10 lg:grid-cols-[auto_1fr]">
@@ -80,17 +83,13 @@ function Display({ view, lobby }: { view: OpenLobby; lobby: ReturnType<typeof us
           <p className="font-mono text-[clamp(4rem,12vw,10rem)] leading-none font-semibold tracking-widest tabular-nums">
             {groupCode(view.code)}
           </p>
-          {view.game && !view.game.finished ? (
-            <StageBanner game={view.game} large />
-          ) : (
-            <p className="text-2xl text-subtle">
-              {view.entry === 'locked'
-                ? 'Entry is locked.'
-                : view.hostAway
-                  ? 'Waiting for the host to reconnect…'
-                  : 'Waiting for the host to start.'}
-            </p>
-          )}
+          <p className="text-2xl text-subtle">
+            {view.entry === 'locked'
+              ? 'Entry is locked.'
+              : view.hostAway
+                ? 'Waiting for the host to reconnect…'
+                : 'Waiting for the host to start.'}
+          </p>
         </div>
       </div>
       <Roster view={view} large />
@@ -140,7 +139,13 @@ export default function RoomPage() {
         </div>
       </header>
       <h1 className="mb-8 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-        {view.you.pending ? 'Almost in' : playing ? 'Quiz' : 'Lobby'}
+        {view.you.pending
+          ? 'Almost in'
+          : view.game?.finished && view.game.finale
+            ? 'Results'
+            : playing
+              ? 'Quiz'
+              : 'Lobby'}
       </h1>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -167,6 +172,11 @@ export default function RoomPage() {
             Cancel and leave
           </Button>
         </section>
+      ) : view.game?.finished && view.game.finale ? (
+        <div className="grid min-w-0 items-start gap-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <FinaleView game={view.game} view={view} send={send} />
+          {host && <HostControls view={view} send={send} close={closeRoom} title="Room" />}
+        </div>
       ) : playing ? (
         <PlayArea
           view={view}

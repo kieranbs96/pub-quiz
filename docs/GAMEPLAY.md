@@ -66,9 +66,6 @@ When jokers are enabled, each team gets one double-points round per quiz. Reserv
 - **Play Again** keeps settings, categories and teams with fresh questions subject to availability. **New Quiz** reopens setup and the lobby. Both keep the code, connected displays, identities, session results and wins; reset quiz scores and jokers. **End Night** closes the room and returns everyone home.
 - Retain the last 20 quizzes locally with manual clearing. Private review includes each prompt, image, own answer, key, credit, explanation and percentage correct. Unlisted results links expire after 30 days; expose only score summaries, round performance, podium, joker use, awards, date and duration, never questions or individual submissions. Offer branded winner, leaderboard and personal results cards via download or native sharing, not PDF. Later statistics describe the device's teams, not a verified person.
 
-## Unresolved rules to settle before the affected milestone
+## Rules settled during Phase 1
 
-- **Votes and solo play:** define quorum, ties, abstentions, no eligible voters, absent tie-break entrants and what happens if no host is elected. Clarify transferred hosting privileges after previews or when a competitor takes over.
-- **Timing:** decide whether edits clear readiness, how pauses intersect with countdowns and finalisation, and how to distinguish already pending writes from new edits during grace. A client timestamp alone cannot prove that an answer was pending.
-- **Scoring:** specify treatment of a joker on a discarded round, a skipped last round, late arrivals after the last joker opportunity, and early termination before any scored round. Define percentage denominators, tied ranks, award ties and near-miss criteria, and shared wins in the session tally.
-- **Scope:** clarify which controls are available before the enhanced host controls phase. A phased omission is not a change to the intended rules.
+Votes and solo play (Q91, Q94), timing and host loss (Q87–Q89), jokers and early finish (Q92, Q49), marking tolerance (Q93, Q95), tie-breaks and shared wins (Q96–Q98) and the Phase 1 finish (Q99) are recorded in [decisions](DECISIONS.md). Phase 2 still needs rules for host transfer and elections after a host-loss pause, session wins across games, awards and rematches.

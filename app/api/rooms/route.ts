@@ -19,6 +19,8 @@ import {
 } from '@/src/rooms/store'
 import { projectLobby } from '@/src/rooms/view'
 import { admit, finishRound, hostCommand, saveAnswer, startGame } from '@/src/play/store'
+import { extendBallot, override, reserveJoker, rule, vote } from '@/src/play/marking-store'
+import { guess, hostFinale } from '@/src/play/finale-store'
 
 const refusals = {
   missing: [404, 'That room isn’t open. Check the code with your host.'],
@@ -40,6 +42,15 @@ const refusals = {
   finished: [409, 'This quiz has finished.'],
   empty: [409, 'At least one team needs to join first.'],
   playing: [409, 'The quiz has already started.'],
+  pending: [409, 'Some answers still need a ruling or a vote.'],
+  outdated: [409, 'The quiz had already moved on, so that wasn’t applied. Showing the latest.'],
+  ballot: [409, 'The other teams are voting on your answer, so this question can’t be voided.'],
+  voting: [409, 'Voting on this answer has closed.'],
+  extension: [409, 'This can’t be extended any further.'],
+  exhausted: [
+    409,
+    'No unused number questions are left for a tie-break. Declare joint winners instead.',
+  ],
 } as const
 type Refusal = keyof typeof refusals
 
@@ -97,7 +108,19 @@ async function create(token: string, team: Extract<RoomCommand, { action: 'creat
 
 function playCommand(command: RoomCommand, sessionId: string) {
   if (command.action === 'start') return startGame(sessionId)
-  if (command.action === 'play') return hostCommand(sessionId, command.command)
+  if (command.action === 'play')
+    return hostCommand(sessionId, command.command, {
+      ...(command.discard === undefined ? {} : { discard: command.discard }),
+      ...(command.expect === undefined ? {} : { expect: command.expect }),
+    })
+  if (command.action === 'rule')
+    return rule(sessionId, command.position, command.group, command.correct)
+  if (command.action === 'override') return override(sessionId, command.position, command.change)
+  if (command.action === 'vote') return vote(sessionId, command.position, command.accept)
+  if (command.action === 'ballot') return extendBallot(sessionId, command.position)
+  if (command.action === 'joker') return reserveJoker(sessionId, command.round)
+  if (command.action === 'finale') return hostFinale(sessionId, command.command, command.expect)
+  if (command.action === 'guess') return guess(sessionId, command.value)
   if (command.action === 'finish') return finishRound(sessionId, command.finished)
   if (command.action === 'admit') return admit(sessionId, command.teamId, command.accept)
   return undefined

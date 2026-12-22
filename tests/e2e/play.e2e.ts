@@ -68,13 +68,19 @@ test('development: release, autosave, late entry, countdown, strict close and ro
   await host.getByRole('button', { name: 'Start quiz' }).click()
   await expect(host.getByRole('heading', { name: 'Quiz', level: 1 })).toBeVisible()
   await expect(team.getByText('Get ready').first()).toBeVisible({ timeout: 10_000 })
+  // Joker: a private choice; the host only learns that a team has decided.
+  await team.getByRole('radio', { name: /^Round 2:/ }).check()
+  await expect(host.getByText(/Jokers decided: 1 of/)).toBeVisible({ timeout: 10_000 })
+  expect(JSON.stringify((await view(host)).view.game.host.jokers)).not.toMatch(/reserved|"round"/)
   expect((await view(team)).view.game.questions).toEqual([])
 
   await host.getByRole('button', { name: 'Release first question' }).click()
   await expect(team.locator('article')).toHaveCount(1, { timeout: 10_000 })
   const released = (await view(team)).view.game
   expect(released.questions).toHaveLength(1)
-  expect(JSON.stringify(released)).not.toMatch(/"answer"|"explanation"|"source"|"acceptedAnswers"/)
+  expect(JSON.stringify(released.questions)).not.toMatch(
+    /"answer"|"explanation"|"source"|"acceptedAnswers"/,
+  )
   await answer(team, 0)
   await team.reload()
   await expect(team.locator('article').first().getByText('Saved', { exact: true })).toBeVisible()
@@ -103,7 +109,7 @@ test('development: release, autosave, late entry, countdown, strict close and ro
   // Nothing beyond the released questions, and no team chosen by the client.
   const ahead = await team.request.post('/api/rooms', {
     headers: { origin },
-    data: { action: 'answer', round: 0, position: 5, value: 'x', seq: Date.now() },
+    data: { action: 'answer', round: 0, position: 14, value: 'x', seq: Date.now() },
   })
   expect(ahead.status()).toBe(409)
 
@@ -116,7 +122,8 @@ test('development: release, autosave, late entry, countdown, strict close and ro
   await late.getByRole('button', { name: 'Join as team' }).click()
   await expect(late.getByRole('heading', { name: 'Almost in' })).toBeVisible()
   await host.getByRole('button', { name: 'Admit Late Llamas' }).click()
-  await expect(late.locator('article')).toHaveCount(2, { timeout: 10_000 })
+  const releasedCount = (await view(host)).view.game.visible
+  await expect(late.locator('article')).toHaveCount(releasedCount, { timeout: 10_000 })
   await answer(late, 0)
 
   await expect(tv.getByText('Round 1 of 2')).toBeVisible({ timeout: 10_000 })
@@ -127,32 +134,55 @@ test('development: release, autosave, late entry, countdown, strict close and ro
   await expect(team.getByText(/Last call: \d+ seconds left/).first()).toBeVisible({
     timeout: 10_000,
   })
+  // The number itself must be sane, not just the wording.
+  const lastCall = await team
+    .getByText(/Last call: \d+ seconds left/)
+    .first()
+    .innerText()
+  expect(Number(/\d+/.exec(lastCall)?.[0])).toBeLessThanOrEqual(30)
   await host.getByRole('button', { name: 'Cancel countdown' }).click()
   await host.getByRole('button', { name: 'Close round now' }).click()
   await host.getByRole('button', { name: 'Close now anyway' }).click()
   await expect(team.getByText('Answers are locked. Marking comes next.').first()).toBeVisible({
     timeout: 15_000,
   })
-  await expect(
-    team
-      .locator('article')
-      .first()
-      .getByRole('textbox')
-      .or(team.locator('article').first().getByRole('radio').first()),
-  ).toBeDisabled()
+  // Once locked, the sheet is replaced by revealed answers: nothing left to edit.
+  await expect(team.getByRole('textbox')).toHaveCount(0)
+  await expect(team.locator('article').getByRole('radio')).toHaveCount(0)
   const afterLock = await team.request.post('/api/rooms', {
     headers: { origin },
     data: { action: 'answer', round: 0, position: 0, value: null, seq: Date.now() },
   })
   expect(afterLock.status()).toBe(409)
 
+  // Reveal one, then the rest; each team sees its own mark with a text label.
+  await host.getByRole('button', { name: 'Reveal answer 1' }).click()
+  await expect(team.getByRole('heading', { name: 'Answers' })).toBeVisible({ timeout: 10_000 })
+  await expect(team.getByText(/^(Correct|Incorrect|No answer|Under review)$/).first()).toBeVisible()
+  expect(await axe(team)).toEqual([])
+  await host.getByRole('button', { name: 'Reveal all answers' }).click()
+  const review = (await view(host)).view.game.host.review
+  // Settle anything uncertain so results can be shown.
+  for (const group of review.groups)
+    await host.request.post('/api/rooms', {
+      headers: { origin },
+      data: { action: 'rule', position: group.position, group: group.group, correct: true },
+    })
+  await host.getByRole('button', { name: 'Show round results' }).click()
+  await expect(team.getByText('Round 1 results').first()).toBeVisible({ timeout: 10_000 })
+  await expect(host.getByRole('table', { name: 'Round 1 results' })).toBeVisible()
   await host.getByRole('button', { name: 'Start round 2' }).click()
   await expect(team.getByText('Round 2 of 2')).toBeVisible({ timeout: 10_000 })
   await host.getByRole('button', { name: 'Release first question' }).click()
   await host.getByRole('button', { name: 'Close round now' }).click()
   await host.getByRole('button', { name: 'Close now anyway' }).click()
-  await host.getByRole('button', { name: 'Finish quiz' }).click({ timeout: 15_000 })
-  await expect(host.getByText('Quiz complete.')).toBeVisible({ timeout: 10_000 })
+  await host.getByRole('button', { name: 'Reveal all answers' }).click({ timeout: 15_000 })
+  await host.getByRole('button', { name: 'Show round results' }).click()
+  await expect(team.getByText('Doubling Round 2.').first()).toBeVisible({ timeout: 10_000 })
+  await host.getByRole('button', { name: 'Finish quiz' }).click()
+  await expect(host.getByRole('heading', { name: 'Results', level: 1 })).toBeVisible({
+    timeout: 10_000,
+  })
 
   await host.request.post('/api/rooms', { headers: { origin }, data: { action: 'close' } })
   for (const context of contexts) {

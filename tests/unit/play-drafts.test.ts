@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { mergeDrafts, nextSeq, parseNumber, readDrafts } from '../../src/play/drafts'
+import { mergeDrafts, nextDeadline, nextSeq, parseNumber, readDrafts } from '../../src/play/drafts'
 
 test('sequence numbers always increase, even if the device clock goes backwards', () => {
   expect(nextSeq(0, 1_000)).toBe(1_000)
@@ -34,4 +34,13 @@ test('numbers accept common British formats and reject everything else', () => {
   expect(parseNumber('')).toBeNull()
   expect(parseNumber('12abc')).toBeNaN()
   expect(parseNumber('1e999')).toBeNaN()
+})
+
+test('the next wake-up ignores deadlines that have already passed', () => {
+  const now = '2026-12-21T20:00:00.000Z'
+  expect(nextDeadline(now, ['2026-12-21T19:59:00.000Z', '2026-12-21T20:00:30.000Z', null])).toBe(
+    '2026-12-21T20:00:30.000Z',
+  )
+  expect(nextDeadline(now, ['2026-12-21T19:59:00.000Z', now])).toBeUndefined()
+  expect(nextDeadline(now, [])).toBeUndefined()
 })

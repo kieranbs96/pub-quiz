@@ -29,6 +29,34 @@
       "when": 1797885169743,
       "tag": "0003_play",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797889150888,
+      "tag": "0004_marking",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797893191044,
+      "tag": "0005_ballot_voters",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797904990998,
+      "tag": "0006_finale",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797906882241,
+      "tag": "0007_finale_places",
+      "breakpoints": true
     }
   ]
 }

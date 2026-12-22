@@ -5,7 +5,9 @@ import type { RoomCommandInput } from '@/src/rooms/client'
 import type { OpenLobby } from '@/src/rooms/view'
 import { HostControls } from '../lobby/own-team'
 import { Roster } from '../lobby/roster'
+import { Standings } from '../display/standings'
 import { AnswerSheet } from './answer-sheet'
+import { Ballots, JokerPicker, OwnScore, Reveals } from './marking'
 import { HostPlay } from './host-play'
 import { StageBanner } from './stage-banner'
 
@@ -44,7 +46,20 @@ export function PlayArea({
     <div className="grid min-w-0 items-start gap-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="grid min-w-0 gap-6">
         <StageBanner game={game} />
-        {game.sheet ? (
+        <OwnScore game={game} />
+        {game.standings && (
+          <Standings
+            rows={game.standings}
+            teams={view.teams}
+            title={game.stage === 'results' ? `After round ${game.round + 1}` : 'Standings'}
+            latest={game.stage === 'results' ? 'Round' : 'Last round'}
+            compact
+          />
+        )}
+        <Ballots game={game} send={send} />
+        {game.stage === 'locked' || game.stage === 'results' ? (
+          <Reveals game={game} />
+        ) : game.sheet ? (
           <AnswerSheet game={game} sheet={game.sheet} send={send} refresh={refresh} />
         ) : host ? (
           <QuizmasterView game={game} />
@@ -53,6 +68,7 @@ export function PlayArea({
         )}
       </div>
       <div className="grid min-w-0 gap-8">
+        <JokerPicker game={game} send={send} />
         {host && <HostPlay game={game} view={view} send={send} />}
         {host && <HostControls view={view} send={send} close={close} title="Room" />}
         <Roster view={view} />

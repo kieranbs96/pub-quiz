@@ -1,6 +1,6 @@
 # Phase 1 implementation plan
 
-**Not started.** M01–M12 are ordered milestones, not commands to execute. Each row is a vertical slice after foundations. Dependencies are minimum prerequisites. Resolve relevant [open decisions](PROGRESS.md) first. Use failing tests, minimal implementation, refactor, review and [verification](TESTING.md) for each slice. The owner handles Git publication.
+**M01–M12 complete for development (22 December 2026).** Nothing is deployed; see [release readiness](RELEASE.md) for the gates before any hosted test. M01–M12 are ordered milestones, not commands to execute. Each row is a vertical slice after foundations. Dependencies are minimum prerequisites. Resolve relevant [open decisions](PROGRESS.md) first. Use failing tests, minimal implementation, refactor, review and [verification](TESTING.md) for each slice. The owner handles Git publication.
 
 | ID | Depends on | Work | Acceptance evidence |
 |---|---|---|---|

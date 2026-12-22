@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PubSubClient, RealtimeChannel } from '@ably/pubsub-device'
+import { nextDeadline } from '@/src/play/drafts'
 import { roomRequest, type RoomCommandInput } from '@/src/rooms/client'
 import type { LobbyView, OpenLobby } from '@/src/rooms/view'
 
@@ -110,7 +111,7 @@ export function useLobby() {
   const [announcement, setAnnouncement] = useState('')
   const [reactions, setReactions] = useState<Reaction[]>([])
   const latest = useRef<OpenLobby | undefined>(undefined)
-  const inFlight = useRef(false)
+  const running = useRef<Promise<void> | null>(null)
   const again = useRef(false)
   const live = useRef(false)
   const counter = useRef(0)
@@ -133,20 +134,24 @@ export function useLobby() {
   }, [])
 
   // A notification that arrives mid-refresh triggers one more refresh instead of being lost.
-  const refresh = useCallback(async () => {
-    if (inFlight.current) {
+  // A request during a refresh joins the running cycle, which loads once more; callers (such as
+  // a command waiting for its result) only resume when the newest view has arrived.
+  const refresh = useCallback(() => {
+    if (running.current) {
       again.current = true
-      return
+      return running.current
     }
-    inFlight.current = true
-    try {
-      do {
-        again.current = false
-        await load()
-      } while (again.current)
-    } finally {
-      inFlight.current = false
-    }
+    running.current = (async () => {
+      try {
+        do {
+          again.current = false
+          await load()
+        } while (again.current)
+      } finally {
+        running.current = null
+      }
+    })()
+    return running.current
   }, [load])
 
   const addReaction = useCallback((teamId: string, emoji: string) => {
@@ -178,7 +183,18 @@ export function useLobby() {
   // Wake exactly when a server deadline passes, so locks and expiries appear without waiting
   // for the next heartbeat. The server decides; this only asks it promptly.
   const game = view?.status === 'open' ? view.game : null
-  const deadline = game?.lockAt ?? game?.countdownEndsAt
+  // Wake for the next server deadline still ahead: countdown, lock or ballot close. Past
+  // deadlines (such as an earlier lock) are ignored, or every device would refresh constantly.
+  const deadline = game
+    ? nextDeadline(game.now, [
+        game.lockAt,
+        game.countdownEndsAt,
+        ...game.ballots.map((b) => b.closesAt),
+        ...(game.host?.review?.ballots ?? []).filter((b) => b.open).map((b) => b.closesAt),
+        game.display?.nextChange,
+        game.finale?.tiebreak?.closesAt,
+      ])
+    : undefined
   const serverNow = game?.now
   useEffect(() => {
     if (!deadline || !serverNow) return
@@ -210,7 +226,8 @@ export function useLobby() {
       // Command errors persist until the next command; refreshes never clear them.
       const result = await roomRequest(command)
       setCommandError(result.error ?? '')
-      if (!result.error && command.action !== 'react') await refresh()
+      // Refresh after refusals too, so a stale or conflicting command shows the current state.
+      if (command.action !== 'react' && command.action !== 'answer') await refresh()
       return result
     },
     [refresh],
